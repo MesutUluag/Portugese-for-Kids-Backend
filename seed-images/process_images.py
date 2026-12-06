@@ -189,6 +189,23 @@ def process_batch():
     print(f"\nManifest updated at {MANIFEST_PATH} with {len(manifest)} total cached entries.")
 
 
+def update_manifest_entry(entry: dict) -> int:
+    """Upsert a single processed entry into manifest.json and return total entry count."""
+    existing_manifest = {}
+    if MANIFEST_PATH.exists():
+        try:
+            with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
+                for item in json.load(f):
+                    existing_manifest[item["sha256"]] = item
+        except Exception:
+            pass
+    existing_manifest[entry["sha256"]] = entry
+    manifest = list(existing_manifest.values())
+    with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2)
+    return len(manifest)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Process images for GCS image cache")
     parser.add_argument("--image", help="Single image path to process")
@@ -199,7 +216,8 @@ def main():
     if args.image and args.prompt:
         entry = process_single(Path(args.image), args.prompt, args.id)
         if entry:
-            print(f"Successfully processed single image -> {entry['sha256']}")
+            total = update_manifest_entry(entry)
+            print(f"Successfully processed single image -> {entry['sha256']} (manifest now has {total} entries)")
             print(json.dumps(entry, indent=2))
     else:
         process_batch()

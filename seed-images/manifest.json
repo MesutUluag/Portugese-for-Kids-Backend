@@ -1206,5 +1206,29 @@
     "prompt": "a friendly waiter pointing at a menu to recommend a cod dish at a wooden restaurant table, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
     "destination_blob_image": "image-cache/9ba0504799b87e0bce8834d80b336489ee29bf8225d5c64bd3def7349cfe224c/image.jpg",
     "destination_blob_prompt": "image-cache/9ba0504799b87e0bce8834d80b336489ee29bf8225d5c64bd3def7349cfe224c/prompt.txt"
+  },
+  {
+    "id": "M-152",
+    "filename": "M-152.jpg",
+    "sha256": "6389aa8572cbe30abe66d82f2e8c0c2153bb2b466da67c5b4644223f95391a0e",
+    "prompt": "a young child in the back seat of a car looking happy and hungry, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/6389aa8572cbe30abe66d82f2e8c0c2153bb2b466da67c5b4644223f95391a0e/image.jpg",
+    "destination_blob_prompt": "image-cache/6389aa8572cbe30abe66d82f2e8c0c2153bb2b466da67c5b4644223f95391a0e/prompt.txt"
+  },
+  {
+    "id": "M-153",
+    "filename": "M-153.jpg",
+    "sha256": "2c0f33b7c865133a0ca56b0baa49b4effb47b9574fd91e0fdd1b5496fcfb8609",
+    "prompt": "a child in the backseat of a car looking at a map and asking a question, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/2c0f33b7c865133a0ca56b0baa49b4effb47b9574fd91e0fdd1b5496fcfb8609/image.jpg",
+    "destination_blob_prompt": "image-cache/2c0f33b7c865133a0ca56b0baa49b4effb47b9574fd91e0fdd1b5496fcfb8609/prompt.txt"
+  },
+  {
+    "id": "M-154",
+    "filename": "M-154.jpg",
+    "sha256": "f850e708081d131dfa455619601e645197b31f22951b68ff6058c5a2c1a28730",
+    "prompt": "a father driving a car while looking at a GPS screen with his child in the back seat, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/f850e708081d131dfa455619601e645197b31f22951b68ff6058c5a2c1a28730/image.jpg",
+    "destination_blob_prompt": "image-cache/f850e708081d131dfa455619601e645197b31f22951b68ff6058c5a2c1a28730/prompt.txt"
   }
 ]
