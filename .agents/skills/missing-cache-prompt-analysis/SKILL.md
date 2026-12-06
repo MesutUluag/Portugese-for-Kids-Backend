@@ -133,9 +133,10 @@ If **Type B True Visual Gaps** remain (in interactive runs, when the user has no
 > - If multiple missed prompts cluster around the same visual scene, pick the **exact verbatim frontend `imagePrompt` of the highest-`missCount` entry** and confirm in `simulate_cache.py` that sibling prompts score $\ge 0.55$ against it; if a sibling still misses, generate a separate `M-XXX` using that sibling's exact verbatim prompt.
 
 1. Determine the next sequential IDs in [`Portugese-for-Kids-Backend/seed-images/prompts.json`](file:///Users/mesutuluag/Documents/codingProjects/practice-portuguese/Portugese-for-Kids-Backend/seed-images/prompts.json) (e.g. `M-152`, `M-153`).
-2. Invoke the `image-generator` subagent using `invoke_subagent` with the exact verbatim frontend `imagePrompt` (requesting landscape 16:7 composition, cute colorful storybook kids style, and strictly no visible text):
+2. Invoke Antigravity's built-in **`image-generator` subagent tool** (`invoke_subagent` with `TypeName: "image-generator"`) using the exact verbatim frontend `imagePrompt` (requesting landscape 16:7 composition, cute colorful storybook kids style, and strictly no visible text):
    > [!CAUTION]
-   > **NEVER use Pollinations to generate seed images.** Always use the `image-generator` subagent (Gemini Imagen).
+   > **ALWAYS use Antigravity's built-in `image-generator` subagent tool (`invoke_subagent`, `TypeName: "image-generator"`).**
+   > **NEVER call the Gemini Image Creation API (`GEMINI_API_KEY`, `gemini-api` CLI, or `google-genai` SDK) and NEVER use Pollinations to generate seed images.**
 3. Inspect every generated image: confirm landscape composition, cute colorful storybook style, and **strictly zero visible letters, words, or numbers** on signs, menus, tickets, or screens. Regenerate if any visible text or numbers appear.
 
 ### Step 6: Process, Register & Verify 100% Hit Rate
@@ -226,7 +227,7 @@ When this skill is executed unattended by an Antigravity Scheduled Automation in
 2. Run `simulate_cache.py --input Portugese-for-Kids-Backend/seed-images/.missed-prompts-batch.json`.
 3. Classify every miss as **Type A** (report proposed `SemanticImageCache.java` rule changes without editing Java code unattended) or **Type B** (true visual gap).
 4. For **Type B** gaps (strictly capped at **`MAX_IMAGES_PER_RUN = 5`**, prioritized by highest `missCount`):
-   - Generate each image via `image-generator` using the **exact verbatim frontend `imagePrompt`** (NEVER Pollinations; verify landscape composition and strictly zero visible text/numbers).
+   - Generate each image via Antigravity's built-in `image-generator` subagent (`invoke_subagent`, `TypeName: "image-generator"`) using the **exact verbatim frontend `imagePrompt`** (NEVER call the Gemini Image Creation API / `gemini-api` CLI and NEVER use Pollinations; verify landscape composition and strictly zero visible text/numbers).
    - Stage `incoming/M-XXX.jpg` + `M-XXX.txt`, register in `prompts.json`, run `process_images.py`, and re-run `simulate_cache.py` to confirm hits.
 5. **STOP before** `upload_to_gcs.py`, `fetch_missed_prompts.py resolve`, `git commit`, or `git push`. Present image previews, simulation table, and the exact approval summary so the user can approve upload & Firestore resolution in one reply.
 

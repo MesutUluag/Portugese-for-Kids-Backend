@@ -127,7 +127,7 @@ Portugese-for-Kids-Backend/
 > [!CAUTION]
 > 1. **NEVER PUSH TO GCS WITHOUT EXPLICIT USER CONFIRMATION.**
 >    Always display the list or manifest of staged files and verify `gcloud` authentication before initiating any upload to `gs://portugese-kids-image-cache/`.
-> 2. **NEVER USE POLLINATIONS TO GENERATE SEED IMAGES.**
->    Always use the official `image-generator` subagent (Gemini Imagen) for producing story seed illustrations, using the **exact verbatim frontend `imagePrompt`** for Firestore-sourced misses.
+> 2. **ALWAYS USE ANTIGRAVITY'S BUILT-IN `image-generator` SUBAGENT TOOL (`invoke_subagent`, `TypeName: "image-generator"`).**
+>    **NEVER call the Gemini Image Creation API (`GEMINI_API_KEY`, `gemini-api` CLI, or `google-genai` SDK) and NEVER use Pollinations** to generate seed images. Always pass the **exact verbatim frontend `imagePrompt`** for Firestore-sourced misses.
 > 3. **NEVER COMMIT `non-showing-pictures-prompts.md` OR `.missed-prompts-batch.json` TO GIT.**
 >    Story prompt test dumps, Firestore export batches, and audit scratchpads must remain untracked.

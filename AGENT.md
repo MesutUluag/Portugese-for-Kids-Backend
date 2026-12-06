@@ -191,7 +191,7 @@ When working on illustration caching, prompt matching, or GCS seeding, refer to 
 - **GCS Image Seeding ([`.agents/skills/gcs-image-seeding/SKILL.md`](.agents/skills/gcs-image-seeding/SKILL.md)):** Use for formatting, resizing (`768x336` 60% JPEG via `process_images.py`), auditing coverage (`audit_cache.py`), and syncing processed illustrations to `gs://portugese-kids-image-cache/` (`upload_to_gcs.py`).
 
 > [!IMPORTANT]
-> - **Never use Pollinations** to generate seed images (use Gemini Imagen via `image-generator` subagent, with the exact verbatim frontend `imagePrompt`).
+> - **Always use Antigravity's built-in `image-generator` subagent tool** (`invoke_subagent`, `TypeName: "image-generator"`) with the exact verbatim frontend `imagePrompt` — **NEVER call the Gemini Image Creation API** (`GEMINI_API_KEY` / `gemini-api` CLI) and **NEVER use Pollinations** to generate seed images.
 > - **Never upload to GCS** without explicit user confirmation.
 > - **Never commit `non-showing-pictures-prompts.md` or `.missed-prompts-batch.json`** to Git.
 
