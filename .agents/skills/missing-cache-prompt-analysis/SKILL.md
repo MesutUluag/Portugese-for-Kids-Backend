@@ -31,7 +31,7 @@ Every incoming story prompt passes through [`SemanticImageCache.java`](file:///U
 
 When a genuine miss occurs in production (after GCS warmup completes and with Gemini image generation disabled or failed), [`FirestoreMissedImageStore.java`](file:///Users/mesutuluag/Documents/codingProjects/practice-portuguese/Portugese-for-Kids-Backend/src/main/java/com/mesutuluag/portugeseforkidsbackend/image/FirestoreMissedImageStore.java) asynchronously persists the **exact verbatim trimmed frontend `imagePrompt`** to Cloud Firestore under `missed_image_prompts/{sha256(prompt)}` with `missCount` and TF-IDF diagnostics.
 
-Warm Cloud Run instances automatically pick up newly uploaded GCS illustrations every **30 minutes** via incremental GCS refresh (`GcsCacheRefreshConfig` / `SemanticImageCache.refreshFromGcs()`) — **no backend restart or redeploy is required** for Type B image uploads.
+Warm Cloud Run instances automatically pick up newly uploaded GCS illustrations every **4 hours** via incremental GCS refresh (`GcsCacheRefreshConfig` / `SemanticImageCache.refreshFromGcs()`) — **no backend restart or redeploy is required** for Type B image uploads.
 
 ### Type A: Vocabulary / Cache Logic Gap (Fix in Java — Zero New Images)
 An appropriate illustration already exists in the cache, but the query misses due to Domain Stem Contamination (cross-domain guard lock), missing `DOMAIN_STEMS`, missing `SYNONYMS`, uncontracted multi-word phrases in `tokenise()`, or non-visual filler words in `BOILERPLATE_WORDS`.
@@ -55,7 +55,7 @@ flowchart TD
     C --> D["3. Process (1 command/image)\nprocess_images.py --image P --prompt EXACT\n(auto M-XXX, updates manifest & prompts)"]
     D --> E["Checkpoint #2 (Interactive & Mode A):\nShow Previews & Request Approval"]
     E --> F["4. Publish & Close Loop (1 command)\nupload_to_gcs.py --sha h1,h2 --resolve-firestore\n(GCS image.jpg + Firestore RESOLVED 14d TTL)"]
-    F --> G["Backend auto-refreshes GCS every 30 min\n(No restart or Git push needed!)"]
+    F --> G["Backend auto-refreshes GCS every 4 hours\n(No restart or Git push needed!)"]
 ```
 
 ### Step 1: Fetch & Triage Pending Misses (1 Command)
@@ -99,7 +99,7 @@ python3 Portugese-for-Kids-Backend/seed-images/process_images.py \
    ```
    *(Preview first anytime with `--dry-run`.)*
 3. **No backend restart or Git push needed for Type B seeds:**
-   - Warm Cloud Run instances automatically load new GCS images within 30 minutes via incremental GCS refresh (`SemanticImageCache.refreshFromGcs()`), and the 24h reopen cooldown prevents stale misses in the meantime.
+   - Warm Cloud Run instances automatically load new GCS images within 4 hours via incremental GCS refresh (`SemanticImageCache.refreshFromGcs()`), and the 24h reopen cooldown prevents stale misses in the meantime.
    - `manifest.json` and `prompts.json` can be committed locally whenever convenient (`.github/workflows/deploy.yml` ignores `seed-images/**`, `.agents/**`, `README.md`, and `AGENT.md` so doc/manifest commits never trigger pointless Cloud Run redeploys).
 
 > [!WARNING]

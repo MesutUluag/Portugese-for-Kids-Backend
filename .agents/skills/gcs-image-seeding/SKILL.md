@@ -44,7 +44,7 @@ Once explicitly confirmed by the user, upload `image.jpg` (with `custom-metadata
 ```bash
 python3 Portugese-for-Kids-Backend/seed-images/upload_to_gcs.py --sha <h1,h2> --resolve-firestore
 ```
-*(Pass `--include-prompt-txt` only if you also want the legacy sibling `prompt.txt`. Warm Cloud Run instances automatically pick up newly uploaded GCS images within 30 minutes via incremental refresh — no restart needed.)*
+*(Pass `--include-prompt-txt` only if you also want the legacy sibling `prompt.txt`. Warm Cloud Run instances automatically pick up newly uploaded GCS images within 4 hours via incremental refresh — no restart needed.)*
 
 ---
 

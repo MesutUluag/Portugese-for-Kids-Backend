@@ -740,4 +740,12 @@ class SemanticImageCacheTest {
         verify(slowStore, never()).loadNewEntries(anySet(), anyInt());
         finish.countDown();
     }
+
+    @Test
+    void gcsImageStore_hasSingleAutowiredConstructorForSpringInjection() {
+        long autowiredCount = java.util.Arrays.stream(GcsImageStore.class.getDeclaredConstructors())
+                .filter(c -> c.isAnnotationPresent(org.springframework.beans.factory.annotation.Autowired.class))
+                .count();
+        assertThat(autowiredCount).isEqualTo(1);
+    }
 }

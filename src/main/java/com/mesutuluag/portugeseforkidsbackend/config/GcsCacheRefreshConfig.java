@@ -27,8 +27,8 @@ public class GcsCacheRefreshConfig {
     }
 
     @Scheduled(
-            fixedDelayString = "${image.cache.gcs.refresh-interval-ms:1800000}",
-            initialDelayString = "${image.cache.gcs.refresh-interval-ms:1800000}")
+            fixedDelayString = "${image.cache.gcs.refresh-interval-ms:14400000}",
+            initialDelayString = "${image.cache.gcs.refresh-interval-ms:14400000}")
     public void refreshSemanticCacheFromGcs() {
         semanticImageCache.refreshFromGcs();
     }

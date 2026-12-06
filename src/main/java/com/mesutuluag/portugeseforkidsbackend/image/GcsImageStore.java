@@ -17,6 +17,7 @@ import java.util.stream.StreamSupport;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -62,6 +63,7 @@ public class GcsImageStore {
     private final ExecutorService writeExecutor =
             Executors.newVirtualThreadPerTaskExecutor();
 
+    @Autowired
     public GcsImageStore(
             @Value("${image.cache.gcs.bucket}") String bucket,
             @Value("${image.cache.gcs.prefix:image-cache}") String prefix,
