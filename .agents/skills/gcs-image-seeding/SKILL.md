@@ -6,7 +6,7 @@ description: >-
   (`gs://portugese-kids-image-cache/image-cache/`).
 license: Apache-2.0
 metadata:
-  version: 2.0.0
+  version: 2.1.0
 ---
 
 # GCS Image Seeding Skill
@@ -14,10 +14,10 @@ metadata:
 Use this skill whenever you need to add, inspect, format, or upload story illustration images to the Portuguese for Kids semantic image cache in Google Cloud Storage (`gs://portugese-kids-image-cache/`).
 
 > [!TIP]
-> **Need to analyze missing cache prompts or cache misses?**
-> If you are diagnosing why natural story prompts or entries in `non-showing-pictures-prompts.md` failed to hit cached images, use the companion skill:
+> **Need to analyze missing cache prompts or fetch live cache misses from Firestore?**
+> If you are pulling `PENDING` misses from Firestore (`missed_image_prompts`) or diagnosing why prompts in `non-showing-pictures-prompts.md` failed to hit cached images, use the companion skill:
 > **[`missing-cache-prompt-analysis`](file:///Users/mesutuluag/Documents/codingProjects/practice-portuguese/Portugese-for-Kids-Backend/.agents/skills/missing-cache-prompt-analysis/SKILL.md)**.
-> It diagnoses whether the gap is in `SemanticImageCache.java` (vocabulary/domain stems) or requires new illustrations.
+> It fetches pending Firestore misses, separates `SemanticImageCache.java` gaps (Type A) from true visual gaps (Type B), generates new images using the exact verbatim frontend `imagePrompt`, uploads to GCS, and marks Firestore entries `RESOLVED`.
 
 ---
 
@@ -113,6 +113,7 @@ Portugese-for-Kids-Backend/
     │       └── prompt.txt
     ├── manifest.json             # Registry of processed images & their targets
     ├── prompts.json              # Custom ID-to-prompt overrides (e.g. M-01 to M-151)
+    ├── fetch_missed_prompts.py   # Fetches PENDING Firestore misses & marks entries RESOLVED
     ├── process_images.py         # Automated resizing, conversion & hash staging script
     ├── simulate_cache.py         # TF-IDF cosine similarity simulator matching SemanticImageCache
     ├── upload_to_gcs.py          # GCS upload script (supports --dry-run and --sha)
@@ -127,6 +128,6 @@ Portugese-for-Kids-Backend/
 > 1. **NEVER PUSH TO GCS WITHOUT EXPLICIT USER CONFIRMATION.**
 >    Always display the list or manifest of staged files and verify `gcloud` authentication before initiating any upload to `gs://portugese-kids-image-cache/`.
 > 2. **NEVER USE POLLINATIONS TO GENERATE SEED IMAGES.**
->    Always use the official `image-generator` subagent (Gemini Imagen) for producing story seed illustrations.
-> 3. **NEVER COMMIT `non-showing-pictures-prompts.md` TO GIT.**
->    Story prompt test dumps and audit scratchpads must remain untracked.
+>    Always use the official `image-generator` subagent (Gemini Imagen) for producing story seed illustrations, using the **exact verbatim frontend `imagePrompt`** for Firestore-sourced misses.
+> 3. **NEVER COMMIT `non-showing-pictures-prompts.md` OR `.missed-prompts-batch.json` TO GIT.**
+>    Story prompt test dumps, Firestore export batches, and audit scratchpads must remain untracked.

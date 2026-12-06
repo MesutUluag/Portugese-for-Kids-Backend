@@ -1,8 +1,10 @@
 package com.mesutuluag.portugeseforkidsbackend.image;
 
+import java.util.Locale;
 import java.util.Map;
 
 import com.mesutuluag.portugeseforkidsbackend.commons.RateLimitService;
+import com.mesutuluag.portugeseforkidsbackend.user.UserStatsService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,6 +68,7 @@ public class ImageController {
             @RequestParam(required = false) String imagePrompt,
             @RequestParam(defaultValue = "768") int width,
             @RequestParam(defaultValue = "368") int height,
+            @RequestParam(required = false) String context,
             @AuthenticationPrincipal Jwt jwt,
             HttpServletRequest httpServletRequest) {
 
@@ -76,14 +79,18 @@ public class ImageController {
             throw new IllegalArgumentException("imagePrompt must not exceed " + maxPromptLength + " characters");
         }
 
+        String trimmedPrompt = imagePrompt.trim();
         int clampedWidth = Math.max(minDimension, Math.min(maxDimension, width));
         int clampedHeight = Math.max(minDimension, Math.min(maxDimension, height));
+        String sanitizedContext = sanitizeContext(context);
 
-        byte[] jpeg = imageService.generateJpeg(imagePrompt, clampedWidth, clampedHeight);
+        byte[] jpeg = sanitizedContext != null
+                ? imageService.generateJpeg(trimmedPrompt, clampedWidth, clampedHeight, sanitizedContext)
+                : imageService.generateJpeg(trimmedPrompt, clampedWidth, clampedHeight);
 
         if (jpeg == null) {
             log.warn("[image] Returning 503 for prompt='{}'",
-                    imagePrompt.substring(0, Math.min(60, imagePrompt.length())));
+                    trimmedPrompt.substring(0, Math.min(60, trimmedPrompt.length())));
             return ResponseEntity.status(503)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(Map.of(
@@ -99,7 +106,24 @@ public class ImageController {
             String imagePrompt,
             int width,
             int height,
+            Jwt jwt,
             HttpServletRequest httpServletRequest) {
-        return generateImage(imagePrompt, width, height, null, httpServletRequest);
+        return generateImage(imagePrompt, width, height, null, jwt, httpServletRequest);
+    }
+
+    public ResponseEntity<?> generateImage(
+            String imagePrompt,
+            int width,
+            int height,
+            HttpServletRequest httpServletRequest) {
+        return generateImage(imagePrompt, width, height, null, null, httpServletRequest);
+    }
+
+    private static String sanitizeContext(String context) {
+        if (context == null || context.isBlank()) {
+            return null;
+        }
+        String normalized = context.trim().toLowerCase(Locale.ROOT);
+        return UserStatsService.ALLOWED_CONTEXTS.contains(normalized) ? normalized : null;
     }
 }

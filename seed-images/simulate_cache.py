@@ -10,10 +10,13 @@ Usage:
   python3 seed-images/simulate_cache.py [--input <path_to_prompts_file>] [--threshold 0.55]
 """
 
+from __future__ import annotations
+
 import sys
 import json
 import re
 import math
+import subprocess
 import unicodedata
 import argparse
 from pathlib import Path
@@ -226,6 +229,34 @@ def parse_input_file(path: Path) -> list[dict]:
     with open(path, "r", encoding="utf-8") as f:
         content = f.read()
 
+    # Pattern 0: JSON array or single JSON object (e.g. exported by fetch_missed_prompts.py)
+    stripped = content.strip()
+    if stripped.startswith("[") or stripped.startswith("{"):
+        try:
+            parsed = json.loads(stripped)
+            items = parsed if isinstance(parsed, list) else [parsed]
+            normalized = []
+            for item in items:
+                if not isinstance(item, dict):
+                    continue
+                if "content" in item and isinstance(item["content"], str):
+                    try:
+                        inner = json.loads(item["content"])
+                        if isinstance(inner, dict) and inner.get("imagePrompt"):
+                            normalized.append(inner)
+                            continue
+                    except Exception:
+                        pass
+                prompt_val = item.get("imagePrompt") or item.get("prompt")
+                if prompt_val:
+                    out = dict(item)
+                    out["imagePrompt"] = str(prompt_val).strip()
+                    normalized.append(out)
+            if normalized:
+                return normalized
+        except Exception:
+            pass
+
     entries = []
     # Pattern 1: {"content": "{\"pt\":\"...\"}"}
     for match in re.finditer(r'\{\s*"content"\s*:\s*"(\{.*?\})"\s*\}', content, re.DOTALL):
@@ -255,7 +286,12 @@ def parse_input_file(path: Path) -> list[dict]:
     return entries
 
 
-def run_simulation(input_path: Path, threshold: float):
+def run_simulation(
+    input_path: Path,
+    threshold: float,
+    min_misses: int = 1,
+    emit_hit_hashes: Path | None = None,
+):
     if not MANIFEST_FILE.exists():
         print(f"Error: {MANIFEST_FILE} not found.")
         sys.exit(1)
@@ -281,6 +317,11 @@ def run_simulation(input_path: Path, threshold: float):
     total_docs = len(corpus) + 1
 
     inputs = parse_input_file(input_path)
+    if min_misses > 1:
+        inputs = [
+            it for it in inputs
+            if "missCount" not in it or int(it.get("missCount") or 0) >= min_misses
+        ]
     if not inputs:
         print(f"No valid prompt entries found in {input_path}")
         sys.exit(1)
@@ -294,55 +335,86 @@ def run_simulation(input_path: Path, threshold: float):
 
     hits = 0
     misses = 0
+    hit_hashes: list[str] = []
 
     for idx, item in enumerate(inputs, 1):
-        pt_text = item.get("pt", f"Prompt #{idx}")
-        prompt = item.get("imagePrompt", "")
+        prompt = (item.get("imagePrompt") or item.get("prompt") or "").strip()
         if not prompt:
             continue
+        pt_text = item.get("pt") or (prompt if len(prompt) <= 64 else prompt[:61] + "...")
+        prompt_hash = item.get("promptHash")
+        miss_count = item.get("missCount")
+        context = item.get("context")
+        fallback_outcome = item.get("fallbackOutcome")
 
-        q_tf = to_tf(prompt)
-        q_domains = extract_domains(q_tf)
-        q_raw_vec = {t: tf_val * compute_idf(doc_freq, total_docs, t) for t, tf_val in q_tf.items()}
-        q_vec = l2_norm(q_raw_vec)
+        # Fast exact-match check matching SemanticImageCache.get() O(1) path
+        exact_match = next((c for c in corpus if c["prompt"].strip() == prompt), None)
+        if exact_match is not None:
+            best_score, best_id, best_prompt = 1.0, exact_match["id"], exact_match["prompt"]
+            top3 = [(1.0, exact_match["id"], exact_match["prompt"])]
+            blocked = []
+            q_domains = extract_domains(to_tf(prompt))
+        else:
+            q_tf = to_tf(prompt)
+            q_domains = extract_domains(q_tf)
+            q_raw_vec = {t: tf_val * compute_idf(doc_freq, total_docs, t) for t, tf_val in q_tf.items()}
+            q_vec = l2_norm(q_raw_vec)
 
-        scores = []
-        blocked = []
-        for cand in corpus:
-            c_domains = cand["domains"]
-            c_raw_vec = {t: tf_val * compute_idf(doc_freq, total_docs, t) for t, tf_val in cand["tf"].items()}
-            c_vec = l2_norm(c_raw_vec)
-            score = cosine_sim(q_vec, c_vec)
+            scores = []
+            blocked = []
+            for cand in corpus:
+                c_domains = cand["domains"]
+                c_raw_vec = {t: tf_val * compute_idf(doc_freq, total_docs, t) for t, tf_val in cand["tf"].items()}
+                c_vec = l2_norm(c_raw_vec)
+                score = cosine_sim(q_vec, c_vec)
 
-            if q_domains and c_domains and q_domains.isdisjoint(c_domains):
-                blocked.append((score, cand["id"], c_domains, cand["prompt"]))
-                continue  # Cross-domain guard
-            scores.append((score, cand["id"], cand["prompt"]))
+                if q_domains and c_domains and q_domains.isdisjoint(c_domains):
+                    blocked.append((score, cand["id"], c_domains, cand["prompt"]))
+                    continue  # Cross-domain guard
+                scores.append((score, cand["id"], cand["prompt"]))
 
-        scores.sort(key=lambda x: x[0], reverse=True)
-        blocked.sort(key=lambda x: x[0], reverse=True)
-        top3 = scores[:3]
-        best_score, best_id, best_prompt = top3[0] if top3 else (0.0, "NONE", "None")
+            scores.sort(key=lambda x: x[0], reverse=True)
+            blocked.sort(key=lambda x: x[0], reverse=True)
+            top3 = scores[:3]
+            best_score, best_id, best_prompt = top3[0] if top3 else (0.0, "NONE", "None")
 
         is_hit = best_score >= threshold
         status = "[HIT] " if is_hit else "[MISS]"
         if is_hit:
             hits += 1
+            if prompt_hash:
+                hit_hashes.append(prompt_hash)
         else:
             misses += 1
 
+        meta_parts = []
+        if miss_count is not None:
+            meta_parts.append(f"x{miss_count}")
+        if prompt_hash:
+            meta_parts.append(str(prompt_hash)[:8])
+        if context:
+            meta_parts.append(str(context))
+        meta_str = f" [{' | '.join(meta_parts)}]" if meta_parts else ""
+
         top3_str = ", ".join(f"{c_id}: {sc:.3f}" for sc, c_id, _ in top3)
-        print(f"{status} P{idx:02d} ({best_score:.3f} -> {best_id}): \"{pt_text}\"")
+        print(f"{status} P{idx:02d}{meta_str} ({best_score:.3f} -> {best_id}): \"{pt_text}\"")
         print(f"       Top 3: [{top3_str}]")
         if not is_hit:
             print(f"       Query prompt:  \"{prompt}\"")
             print(f"       Query tokens:  {tokenise(prompt)}")
             print(f"       Query domains: {sorted(q_domains)}")
+            if fallback_outcome:
+                print(f"       Outcome:       {fallback_outcome}")
             if blocked and blocked[0][0] > best_score:
                 b_score, b_id, b_dom, _ = blocked[0]
                 print(f"       Domain-blocked candidate: {b_id} (score={b_score:.3f}, cand_domains={sorted(b_dom)})")
             print(f"       -> Action required: update SemanticImageCache.java (Type A) or add new seed image (Type B).")
         print()
+
+    if emit_hit_hashes is not None:
+        emit_hit_hashes.parent.mkdir(parents=True, exist_ok=True)
+        emit_hit_hashes.write_text(json.dumps(hit_hashes, indent=2) + "\n", encoding="utf-8")
+        print(f"Wrote {len(hit_hashes)} hit hash(es) to {emit_hit_hashes}")
 
     total = hits + misses
     pct = (hits / total * 100.0) if total else 0.0
@@ -352,9 +424,40 @@ def run_simulation(input_path: Path, threshold: float):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Simulate SemanticImageCache on prompt files.")
+    parser = argparse.ArgumentParser(description="Simulate SemanticImageCache on prompt files or Firestore misses.")
     parser.add_argument("--input", type=Path, default=DEFAULT_INPUT, help="Path to prompt input file")
     parser.add_argument("--threshold", type=float, default=JAVA_DEFAULT_THRESHOLD, help="Similarity threshold")
+    parser.add_argument("--from-firestore", action="store_true", help="Fetch PENDING missed prompts from Firestore first")
+    parser.add_argument("--min-misses", type=int, default=1, help="Minimum missCount to include")
+    parser.add_argument("--limit", type=int, default=50, help="Max Firestore docs when using --from-firestore")
+    parser.add_argument("--project", help="GCP project ID when using --from-firestore")
+    parser.add_argument("--emit-hit-hashes", type=Path, help="Write JSON list of promptHashes that now hit")
     args = parser.parse_args()
 
-    run_simulation(args.input, args.threshold)
+    input_path = args.input
+    if args.from_firestore:
+        batch_path = BASE_DIR / ".missed-prompts-batch.json"
+        cmd = [
+            sys.executable,
+            str(BASE_DIR / "fetch_missed_prompts.py"),
+            "fetch",
+            "--status",
+            "PENDING",
+            "--limit",
+            str(args.limit),
+            "--min-misses",
+            str(args.min_misses),
+            "--out",
+            str(batch_path),
+        ]
+        if args.project:
+            cmd.extend(["--project", args.project])
+        subprocess.run(cmd, check=True)
+        input_path = batch_path
+
+    run_simulation(
+        input_path=input_path,
+        threshold=args.threshold,
+        min_misses=args.min_misses,
+        emit_hit_hashes=args.emit_hit_hashes,
+    )

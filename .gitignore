@@ -35,3 +35,5 @@ build/
 .DS_Store
 .env.local
 **/non-showing-pictures-prompts.md
+**/missed-prompts-*.json
+**/.missed-prompts-batch.json

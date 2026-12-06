@@ -117,4 +117,30 @@ class ImageControllerTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         verify(imageService).generateJpeg("prompt", 64, 1024);
     }
+
+    @Test
+    void generateImage_trimsPromptAndForwardsValidContext() {
+        byte[] jpegBytes = new byte[]{5, 6};
+        when(imageService.generateJpeg("waiter bringing bread", 768, 336, "restaurant")).thenReturn(jpegBytes);
+
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        ResponseEntity<?> response = controller.generateImage(
+                "  waiter bringing bread  ", 768, 336, " Restaurant ", null, request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        verify(imageService).generateJpeg("waiter bringing bread", 768, 336, "restaurant");
+    }
+
+    @Test
+    void generateImage_unknownContext_ignoredGracefully() {
+        byte[] jpegBytes = new byte[]{7, 8};
+        when(imageService.generateJpeg("waiter bringing bread", 768, 336)).thenReturn(jpegBytes);
+
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        ResponseEntity<?> response = controller.generateImage(
+                "waiter bringing bread", 768, 336, "invalid-theme", null, request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        verify(imageService).generateJpeg("waiter bringing bread", 768, 336);
+    }
 }

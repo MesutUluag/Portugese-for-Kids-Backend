@@ -616,4 +616,72 @@ class SemanticImageCacheTest {
         assertThat(cache.get("an adult handing a passport over a formal government office counter to an officer, colorful friendly illustration"))
                 .isEqualTo(IMAGE_A);
     }
+
+    // -------------------------------------------------------------------------
+    // lookup() diagnostics & warmup completion tracking
+    // -------------------------------------------------------------------------
+
+    @Test
+    void lookup_exactAndSemanticHit_returnsHitMetadataAndCacheReady() {
+        String stored = "a child reading a book in a sunny school classroom";
+        cache.put(stored, IMAGE_A);
+
+        SemanticImageCache.LookupResult exact = cache.lookup(stored);
+        assertThat(exact.hit()).isTrue();
+        assertThat(exact.jpeg()).isEqualTo(IMAGE_A);
+        assertThat(exact.bestScore()).isEqualTo(1.0);
+        assertThat(exact.cacheReady()).isTrue();
+        assertThat(exact.cacheSize()).isEqualTo(1);
+
+        SemanticImageCache.LookupResult semantic = cache.lookup("a kid reading a book in a classroom");
+        assertThat(semantic.hit()).isTrue();
+        assertThat(semantic.jpeg()).isEqualTo(IMAGE_A);
+        assertThat(semantic.bestScore()).isGreaterThanOrEqualTo(0.55);
+    }
+
+    @Test
+    void lookup_missWithCrossDomainConflict_reportsBlockedCandidateAndDiagnostics() {
+        String stored = "an adult paying with a card on a payment terminal at a restaurant table";
+        cache.put(stored, IMAGE_A);
+
+        SemanticImageCache.LookupResult miss = cache.lookup(
+                "an adult at an immigration office counter using a card payment terminal");
+
+        assertThat(miss.hit()).isFalse();
+        assertThat(miss.jpeg()).isNull();
+        assertThat(miss.cacheReady()).isTrue();
+        assertThat(miss.cacheSize()).isEqualTo(1);
+        assertThat(miss.detectedDomains()).contains("immigra");
+        assertThat(miss.normalizedTokens()).contains("immigra", "card");
+        assertThat(miss.bestBlockedScore()).isGreaterThan(miss.bestScore());
+        assertThat(miss.bestBlockedScore()).isGreaterThan(0.25);
+        assertThat(miss.bestBlockedPrompt()).isEqualTo(stored);
+    }
+
+    @Test
+    void isWarmupComplete_transitionsFalseToTrueAfterAsyncGcsWarmup() throws Exception {
+        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch finish = new CountDownLatch(1);
+
+        GcsImageStore slowStore = mock(GcsImageStore.class);
+        when(slowStore.loadAll(1000)).thenAnswer(inv -> {
+            started.countDown();
+            finish.await(5, TimeUnit.SECONDS);
+            return List.of(new GcsImageStore.Entry("child reading book at school", IMAGE_A));
+        });
+
+        SemanticImageCache asyncCache = new SemanticImageCache(Optional.of(slowStore), true);
+        assertThat(started.await(2, TimeUnit.SECONDS)).isTrue();
+        assertThat(asyncCache.isWarmupComplete()).isFalse();
+        assertThat(asyncCache.lookup("unmatched prompt").cacheReady()).isFalse();
+
+        finish.countDown();
+        long deadline = System.currentTimeMillis() + 3_000L;
+        while (!asyncCache.isWarmupComplete() && System.currentTimeMillis() < deadline) {
+            Thread.sleep(20);
+        }
+        assertThat(asyncCache.isWarmupComplete()).isTrue();
+        assertThat(asyncCache.size()).isEqualTo(1);
+        assertThat(asyncCache.lookup("unmatched prompt").cacheReady()).isTrue();
+    }
 }

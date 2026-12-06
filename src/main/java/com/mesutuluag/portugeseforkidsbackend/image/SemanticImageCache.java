@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -381,10 +382,57 @@ public class SemanticImageCache {
      */
     private final Map<String, Integer> docFreq = new HashMap<>();
 
+    /**
+     * Outcome and TF-IDF diagnostics for a cache lookup.
+     *
+     * <p>When {@code hit} is {@code false}, diagnostic fields describe the closest
+     * candidate, any higher-scoring cross-domain-blocked candidate, and whether GCS
+     * startup warmup had already completed.
+     */
+    public record LookupResult(
+            byte[] jpeg,
+            boolean hit,
+            double bestScore,
+            String bestCandidatePrompt,
+            double bestBlockedScore,
+            String bestBlockedPrompt,
+            List<String> detectedDomains,
+            List<String> normalizedTokens,
+            boolean cacheReady,
+            int cacheSize
+    ) {
+        public static LookupResult hit(
+                byte[] jpeg,
+                double score,
+                String matchedPrompt,
+                boolean cacheReady,
+                int cacheSize) {
+            return new LookupResult(
+                    jpeg, true, score, matchedPrompt, 0.0, null,
+                    List.of(), List.of(), cacheReady, cacheSize);
+        }
+
+        public static LookupResult miss(
+                double bestScore,
+                String bestCandidatePrompt,
+                double bestBlockedScore,
+                String bestBlockedPrompt,
+                List<String> detectedDomains,
+                List<String> normalizedTokens,
+                boolean cacheReady,
+                int cacheSize) {
+            return new LookupResult(
+                    null, false, bestScore, bestCandidatePrompt,
+                    bestBlockedScore, bestBlockedPrompt,
+                    detectedDomains, normalizedTokens, cacheReady, cacheSize);
+        }
+    }
+
     /** GCS store — absent when {@code image.cache.gcs.enabled} is not {@code true}. */
     private final Optional<GcsImageStore> gcsStore;
     private final double similarityThreshold;
     private final int maxEntries;
+    private final AtomicBoolean warmupComplete = new AtomicBoolean(false);
 
     public SemanticImageCache(Optional<GcsImageStore> gcsStore) {
         this(gcsStore, false, DEFAULT_SIMILARITY_THRESHOLD, DEFAULT_MAX_ENTRIES);
@@ -404,11 +452,18 @@ public class SemanticImageCache {
         this.similarityThreshold = similarityThreshold;
         this.maxEntries = maxEntries;
         this.cache = new LruMap(maxEntries);
-        if (asyncWarmup && gcsStore.isPresent()) {
+        if (gcsStore.isEmpty()) {
+            warmupComplete.set(true);
+        } else if (asyncWarmup) {
             CompletableFuture.runAsync(this::loadFromGcs);
         } else {
             loadFromGcs();
         }
+    }
+
+    /** Returns {@code true} once initial GCS warmup has finished (or immediately when GCS is disabled). */
+    public boolean isWarmupComplete() {
+        return warmupComplete.get();
     }
 
     /**
@@ -417,24 +472,28 @@ public class SemanticImageCache {
      * during background warmup.
      */
     private void loadFromGcs() {
-        gcsStore.ifPresent(store -> {
-            List<GcsImageStore.Entry> entries = store.loadAll(maxEntries);
-            List<Map.Entry<String, CacheEntry>> prepared = new ArrayList<>(entries.size());
-            for (GcsImageStore.Entry e : entries) {
-                if (e.prompt() != null && e.jpeg() != null && e.jpeg().length > 0) {
-                    prepared.add(Map.entry(e.prompt(), new CacheEntry(e.jpeg(), toTf(e.prompt()))));
-                }
-            }
-            synchronized (lock) {
-                for (Map.Entry<String, CacheEntry> item : prepared) {
-                    // Do not overwrite newer entries added while warmup was running
-                    if (!cache.containsKey(item.getKey())) {
-                        putEntryLocked(item.getKey(), item.getValue());
+        try {
+            gcsStore.ifPresent(store -> {
+                List<GcsImageStore.Entry> entries = store.loadAll(maxEntries);
+                List<Map.Entry<String, CacheEntry>> prepared = new ArrayList<>(entries.size());
+                for (GcsImageStore.Entry e : entries) {
+                    if (e.prompt() != null && e.jpeg() != null && e.jpeg().length > 0) {
+                        prepared.add(Map.entry(e.prompt(), new CacheEntry(e.jpeg(), toTf(e.prompt()))));
                     }
                 }
-            }
-            log.info("[semantic-cache] warmed {} entries from GCS", prepared.size());
-        });
+                synchronized (lock) {
+                    for (Map.Entry<String, CacheEntry> item : prepared) {
+                        // Do not overwrite newer entries added while warmup was running
+                        if (!cache.containsKey(item.getKey())) {
+                            putEntryLocked(item.getKey(), item.getValue());
+                        }
+                    }
+                }
+                log.info("[semantic-cache] warmed {} entries from GCS", prepared.size());
+            });
+        } finally {
+            warmupComplete.set(true);
+        }
     }
 
     private final class LruMap extends LinkedHashMap<String, CacheEntry> {
@@ -465,27 +524,46 @@ public class SemanticImageCache {
      * @return cached JPEG bytes if a similar prompt was found, otherwise {@code null}
      */
     public byte[] get(String prompt) {
-        if (prompt == null || prompt.isBlank()) return null;
+        return lookup(prompt).jpeg();
+    }
 
-        // Pre-compute query TF outside the lock to minimise critical section time
-        Map<String, Double> queryTf = null;
+    /**
+     * Look up the cache and return both the matched JPEG (on hit) and TF-IDF diagnostics
+     * (on miss) so callers can record genuine cache misses without recomputing similarity.
+     */
+    public LookupResult lookup(String prompt) {
+        boolean ready = warmupComplete.get();
+        if (prompt == null || prompt.isBlank()) {
+            return LookupResult.miss(0.0, null, 0.0, null, List.of(), List.of(), ready, size());
+        }
 
         synchronized (lock) {
             // 1. O(1) Fast path: exact string match (also updates LRU order)
             CacheEntry exactHit = cache.get(prompt);
             if (exactHit != null) {
                 log.info("[semantic-cache] EXACT HIT key='{}'", truncate(prompt));
-                return exactHit.jpeg();
+                return LookupResult.hit(exactHit.jpeg(), 1.0, prompt, warmupComplete.get(), cache.size());
             }
 
-            if (cache.isEmpty()) return null;
+            if (cache.isEmpty()) {
+                return LookupResult.miss(0.0, null, 0.0, null, List.of(), List.of(), warmupComplete.get(), 0);
+            }
         }
 
-        queryTf = toTf(prompt);
-        if (queryTf.isEmpty()) return null;
+        // Pre-compute tokens and query TF outside the lock to minimise critical section time
+        String[] tokens = tokenise(prompt);
+        Map<String, Double> queryTf = toTfFromTokens(tokens);
+        List<String> tokenList = List.of(tokens);
+        if (queryTf.isEmpty()) {
+            return LookupResult.miss(0.0, null, 0.0, null, List.of(), tokenList, warmupComplete.get(), size());
+        }
 
         synchronized (lock) {
-            if (cache.isEmpty()) return null;
+            boolean cacheReady = warmupComplete.get();
+            int currentSize = cache.size();
+            if (currentSize == 0) {
+                return LookupResult.miss(0.0, null, 0.0, null, List.of(), tokenList, cacheReady, 0);
+            }
 
             // 2. O(N) Semantic search — IDF looked up in O(1) from live docFreq index
             Map<String, Double> queryVec = applyIdfAndNormaliseLocked(queryTf);
@@ -495,19 +573,26 @@ public class SemanticImageCache {
             // randomly select one of the top-scoring matches.
             record Candidate(String key, byte[] jpeg, double score) {}
             List<Candidate> candidates = new ArrayList<>();
+            List<Map.Entry<String, CacheEntry>> blockedEntries = new ArrayList<>();
             double bestScore = 0.0;
+            String bestCandidatePrompt = null;
 
             for (Map.Entry<String, CacheEntry> entry : cache.entrySet()) {
                 Map<String, Double> entryTf = entry.getValue().tf();
                 if (!queryDomains.isEmpty()) {
                     Set<String> entryDomains = extractDomains(entryTf);
                     if (!entryDomains.isEmpty() && Collections.disjoint(queryDomains, entryDomains)) {
-                        continue; // Cross-domain guard: prevent different story settings from matching
+                        // Cross-domain guard: prevent different story settings from matching
+                        blockedEntries.add(entry);
+                        continue;
                     }
                 }
                 Map<String, Double> entryVec = applyIdfAndNormaliseLocked(entryTf);
                 double score = cosineSimilarity(queryVec, entryVec);
-                if (score > bestScore) bestScore = score;
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestCandidatePrompt = entry.getKey();
+                }
                 if (score >= similarityThreshold) {
                     candidates.add(new Candidate(entry.getKey(), entry.getValue().jpeg(), score));
                 }
@@ -522,11 +607,36 @@ public class SemanticImageCache {
                 log.info("[semantic-cache] SEMANTIC HIT score={} key='{}' (picked 1 of {})",
                         String.format("%.3f", chosen.score()), truncate(chosen.key()), topCandidates.size());
                 cache.get(chosen.key()); // touch to update LRU order for the matched key
-                return chosen.jpeg();
+                return LookupResult.hit(chosen.jpeg(), chosen.score(), chosen.key(), cacheReady, currentSize);
             }
 
+            // Compute top domain-blocked candidate only on miss so cache hits incur zero extra work
+            double bestBlockedScore = 0.0;
+            String bestBlockedPrompt = null;
+            for (Map.Entry<String, CacheEntry> blocked : blockedEntries) {
+                Map<String, Double> entryVec = applyIdfAndNormaliseLocked(blocked.getValue().tf());
+                double score = cosineSimilarity(queryVec, entryVec);
+                if (score > bestBlockedScore) {
+                    bestBlockedScore = score;
+                    bestBlockedPrompt = blocked.getKey();
+                }
+            }
+            if (bestBlockedScore <= bestScore) {
+                bestBlockedScore = 0.0;
+                bestBlockedPrompt = null;
+            }
+
+            List<String> sortedDomains = queryDomains.stream().sorted().toList();
             log.debug("[semantic-cache] MISS best-score={}", String.format("%.3f", bestScore));
-            return null;
+            return LookupResult.miss(
+                    bestScore,
+                    bestCandidatePrompt,
+                    bestBlockedScore,
+                    bestBlockedPrompt,
+                    sortedDomains,
+                    tokenList,
+                    cacheReady,
+                    currentSize);
         }
     }
 
@@ -599,7 +709,10 @@ public class SemanticImageCache {
      * Stored in {@link CacheEntry} so IDF can be applied fresh at query time.
      */
     private static Map<String, Double> toTf(String prompt) {
-        String[] tokens = tokenise(prompt);
+        return toTfFromTokens(tokenise(prompt));
+    }
+
+    private static Map<String, Double> toTfFromTokens(String[] tokens) {
         if (tokens.length == 0) return Collections.emptyMap();
 
         Map<String, Double> counts = new HashMap<>();

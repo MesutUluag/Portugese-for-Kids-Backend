@@ -5,6 +5,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.Iterator;
+import java.util.Optional;
 
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
@@ -14,6 +15,8 @@ import javax.imageio.stream.ImageOutputStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
@@ -23,7 +26,8 @@ import org.springframework.stereotype.Service;
  * <ol>
  *   <li>Semantic cache — returns a cached JPEG for a semantically similar prompt.</li>
  *   <li>Gemini (when enabled) — primary AI provider; result is JPEG-converted and cached.</li>
- *   <li>Pollinations — free fallback, not cached.</li>
+ *   <li>Pollinations — free fallback, not cached; genuine cache misses are persisted
+ *       asynchronously via {@link MissedImagePromptStore} for offline seed generation.</li>
  * </ol>
  *
  * <p>Returns {@code null} only when all providers fail.
@@ -36,27 +40,41 @@ public class ImageService {
     private static final float DEFAULT_JPEG_QUALITY = 0.60f;
 
     private final float jpegQuality;
+    private final boolean requireNonEmptyCache;
     private final SemanticImageCache semanticImageCache;
     private final GeminiImageClient geminiImageClient;
     private final PollinationsImageClient pollinationsImageClient;
+    private final Optional<MissedImagePromptStore> missedImagePromptStore;
 
-    @org.springframework.beans.factory.annotation.Autowired
+    @Autowired
     public ImageService(
             SemanticImageCache semanticImageCache,
             GeminiImageClient geminiImageClient,
             PollinationsImageClient pollinationsImageClient,
-            @org.springframework.beans.factory.annotation.Value("${image.jpeg.quality:0.60}") float jpegQuality) {
+            Optional<MissedImagePromptStore> missedImagePromptStore,
+            @Value("${image.jpeg.quality:0.60}") float jpegQuality,
+            @Value("${image.missed-prompts.require-non-empty-cache:true}") boolean requireNonEmptyCache) {
         this.semanticImageCache      = semanticImageCache;
         this.geminiImageClient       = geminiImageClient;
         this.pollinationsImageClient = pollinationsImageClient;
+        this.missedImagePromptStore  = missedImagePromptStore != null ? missedImagePromptStore : Optional.empty();
         this.jpegQuality             = jpegQuality;
+        this.requireNonEmptyCache    = requireNonEmptyCache;
+    }
+
+    public ImageService(
+            SemanticImageCache semanticImageCache,
+            GeminiImageClient geminiImageClient,
+            PollinationsImageClient pollinationsImageClient,
+            float jpegQuality) {
+        this(semanticImageCache, geminiImageClient, pollinationsImageClient, Optional.empty(), jpegQuality, true);
     }
 
     public ImageService(
             SemanticImageCache semanticImageCache,
             GeminiImageClient geminiImageClient,
             PollinationsImageClient pollinationsImageClient) {
-        this(semanticImageCache, geminiImageClient, pollinationsImageClient, DEFAULT_JPEG_QUALITY);
+        this(semanticImageCache, geminiImageClient, pollinationsImageClient, Optional.empty(), DEFAULT_JPEG_QUALITY, true);
     }
 
     /**
@@ -68,20 +86,35 @@ public class ImageService {
      * @return JPEG bytes, or {@code null} if all providers failed
      */
     public byte[] generateJpeg(String prompt, int width, int height) {
+        return generateJpeg(prompt, width, height, null);
+    }
+
+    /**
+     * Generate or retrieve a JPEG image for the given prompt, recording genuine
+     * cache misses asynchronously when a {@link MissedImagePromptStore} is configured.
+     *
+     * @param prompt  exact frontend image prompt
+     * @param width   desired width in pixels
+     * @param height  desired height in pixels
+     * @param context optional story context (e.g. {@code school}, {@code restaurant})
+     * @return JPEG bytes, or {@code null} if all providers failed
+     */
+    public byte[] generateJpeg(String prompt, int width, int height, String context) {
+        String normalizedPrompt = prompt != null ? prompt.trim() : null;
 
         // 1. Semantic cache
-        byte[] cached = semanticImageCache.get(prompt);
-        if (cached != null) {
-            return cached;
+        SemanticImageCache.LookupResult lookup = semanticImageCache.lookup(normalizedPrompt);
+        if (lookup != null && lookup.hit() && lookup.jpeg() != null) {
+            return lookup.jpeg();
         }
 
-        // 2. Gemini (only when enabled) — cache result on success
+        // 2. Gemini (only when enabled) — cache result on success (not persisted as a miss)
         if (geminiImageClient.isEnabled()) {
             try {
-                byte[] raw = geminiImageClient.generate(prompt);
+                byte[] raw = geminiImageClient.generate(normalizedPrompt);
                 if (raw != null) {
                     byte[] jpeg = toJpeg(raw, jpegQuality);
-                    semanticImageCache.put(prompt, jpeg);
+                    semanticImageCache.put(normalizedPrompt, jpeg);
                     return jpeg;
                 }
             } catch (Exception e) {
@@ -90,14 +123,62 @@ public class ImageService {
         }
 
         // 3. Pollinations fallback
-        byte[] pollinations = pollinationsImageClient.generate(prompt, width, height);
+        byte[] pollinations = pollinationsImageClient.generate(normalizedPrompt, width, height);
+
+        // 4. Persist genuine cache miss asynchronously for offline seed generation
+        MissedImagePromptRecord.FallbackOutcome outcome = pollinations != null
+                ? MissedImagePromptRecord.FallbackOutcome.POLLINATIONS_OK
+                : MissedImagePromptRecord.FallbackOutcome.ALL_FAILED_503;
+        recordCacheMissIfEligible(normalizedPrompt, lookup, outcome, width, height, context);
+
         if (pollinations != null) {
             return pollinations;
         }
 
         log.error("[image-service] All providers failed for prompt='{}'",
-                prompt.substring(0, Math.min(60, prompt.length())));
+                normalizedPrompt != null
+                        ? normalizedPrompt.substring(0, Math.min(60, normalizedPrompt.length()))
+                        : "null");
         return null;
+    }
+
+    private void recordCacheMissIfEligible(
+            String prompt,
+            SemanticImageCache.LookupResult lookup,
+            MissedImagePromptRecord.FallbackOutcome outcome,
+            int width,
+            int height,
+            String context) {
+        if (missedImagePromptStore.isEmpty() || prompt == null || prompt.isBlank() || lookup == null) {
+            return;
+        }
+        if (!lookup.cacheReady()) {
+            log.debug("[image-service] Skipping miss persistence while semantic cache warmup is in progress");
+            return;
+        }
+        if (requireNonEmptyCache && lookup.cacheSize() <= 0) {
+            log.debug("[image-service] Skipping miss persistence because semantic cache is empty");
+            return;
+        }
+        try {
+            MissedImagePromptRecord record = new MissedImagePromptRecord(
+                    prompt,
+                    lookup.bestScore(),
+                    lookup.bestCandidatePrompt(),
+                    lookup.bestBlockedScore(),
+                    lookup.bestBlockedPrompt(),
+                    lookup.detectedDomains(),
+                    lookup.normalizedTokens(),
+                    outcome,
+                    width,
+                    height,
+                    context,
+                    System.currentTimeMillis()
+            );
+            missedImagePromptStore.get().recordMissAsync(record);
+        } catch (Exception e) {
+            log.warn("[image-service] Failed to enqueue missed prompt record: {}", e.getMessage());
+        }
     }
 
     // -----------------------------------------------------------------------

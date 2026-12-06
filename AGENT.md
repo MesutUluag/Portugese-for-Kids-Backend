@@ -17,6 +17,7 @@ src/main/java/com/mesutuluag/portugeseforkidsbackend/
 ├── commons/RateLimitService.java         # Tiered per-UID / per-IP daily rate limiter (UTC rollover)
 ├── config/
 │   ├── CorsConfig.java                   # Centralised CORS WebMvcConfigurer
+│   ├── FirestoreConfig.java              # Shared Cloud Firestore client bean (conditional on firestore.enabled)
 │   └── SecurityConfig.java               # OAuth2 Resource Server JWT validation (Firebase Auth)
 ├── exception/
 │   ├── DailyLimitExceededException.java  # 429 exception
@@ -30,12 +31,15 @@ src/main/java/com/mesutuluag/portugeseforkidsbackend/
 │   ├── StoryResponse.java                # Response DTO (single "content" string field)
 │   └── StoryPage.java                    # JSON record (pt, en, mainEmoji, bgLeft, bgRight, imagePrompt)
 ├── image/
-│   ├── ImageController.java              # GET /api/image — validation + delegates to ImageService
-│   ├── ImageService.java                 # Provider chain: cache → Gemini → Pollinations
+│   ├── ImageController.java              # GET /api/image — validation, prompt trimming, optional context
+│   ├── ImageService.java                 # Provider chain: cache → Gemini → Pollinations + async miss persistence
 │   ├── GeminiImageClient.java            # Gemini GenAI image provider (with spend-cap cooldown)
 │   ├── PollinationsImageClient.java      # Pollinations fallback (no auth)
-│   ├── SemanticImageCache.java           # In-memory LRU + TF-IDF cosine similarity
-│   └── GcsImageStore.java                # GCS persistence (optional, conditional bean)
+│   ├── SemanticImageCache.java           # In-memory LRU + TF-IDF cosine similarity + lookup diagnostics
+│   ├── GcsImageStore.java                # GCS persistence (optional, conditional bean)
+│   ├── MissedImagePromptRecord.java      # Immutable cache-miss event record (zero PII)
+│   ├── MissedImagePromptStore.java       # Async persistence interface for cache misses
+│   └── FirestoreMissedImageStore.java    # Firestore persistence for missed prompts (dedup + Semaphore + cooldown)
 └── user/
     ├── UserController.java               # GET /api/user/me, POST /api/user/stats/sync & GET /api/user/leaderboard
     ├── UserStatsService.java             # Delta sanitization, streak calculation & in-memory fallback
@@ -75,7 +79,8 @@ src/test/
 ├── image/ImageServiceTest.java           # Unit (provider fallback chain)
 ├── image/GeminiImageClientTest.java      # Unit (toggle & cooldown)
 ├── image/PollinationsImageClientTest.java # Unit (mocked HttpClient)
-├── image/SemanticImageCacheTest.java     # Unit (no network)
+├── image/SemanticImageCacheTest.java     # Unit (no network, lookup diagnostics & warmup tracking)
+├── image/FirestoreMissedImageStoreTest.java # Unit (mocked Firestore transactions, dedup & reopen cooldown)
 └── user/
     ├── UserControllerTest.java           # Unit (JWT claims extraction, profile/sync/leaderboard endpoints)
     ├── UserStatsServiceTest.java         # Unit (streaks, clamping, allowlists, 30-day pruning)
@@ -92,6 +97,7 @@ seed-images/
 ├── processed/                                # Auto-generated 768x336 JPEG & prompt.txt folders (<sha256>/)
 ├── manifest.json                             # Local registry of staged/processed images (151 entries: M-01 to M-151)
 ├── prompts.json                              # Custom prompt mapping overrides (e.g. M-01 to M-151)
+├── fetch_missed_prompts.py                   # Firestore CLI (fetch PENDING misses, resolve, stats)
 ├── simulate_cache.py                         # Live TF-IDF simulator dynamically loading SemanticImageCache.java rules
 ├── process_images.py                         # Resizing (768x336), 60% JPEG, SHA-256 staging script (requires Pillow)
 ├── upload_to_gcs.py                          # GCS push script with metadata & prompt.txt (supports --dry-run and --sha)
@@ -120,13 +126,15 @@ A lenient `ObjectMapper` (duplicate-key last-value-wins, unknown fields ignored)
 ### Image provider chain (ImageService)
 Resolution order: **semantic cache → Gemini (when enabled via `gemini.image.enabled`) → Pollinations → null (503)**. Gemini image generation is disabled by default (`gemini.image.enabled=false`) to prevent costs and is parametric via `GEMINI_IMAGE_ENABLED` (set to `true` to enable). When `GeminiImageClient` encounters a spend-cap breach, `RESOURCE_EXHAUSTED`, or HTTP 429 quota error, it enters a configurable cooldown (`gemini.image.cooldown-minutes=15`) during which `isEnabled()` returns `false` and requests fall through directly to Pollinations (`PollinationsImageClient` with configurable connect/request timeouts). Only Gemini results are JPEG-compressed and cached. Pollinations results are returned as-is and not cached.
 
-### Semantic cache (SemanticImageCache)
+### Semantic cache (SemanticImageCache) & Missed Prompt Persistence (FirestoreMissedImageStore)
 TF-IDF cosine similarity with a threshold of **0.55** (`image.cache.similarity-threshold`) and an incremental $O(1)$ document-frequency (`docFreq`) index. Backed by an access-ordered `LinkedHashMap` with LRU eviction (`MAX_ENTRIES = 1000`, `image.cache.max-entries`). A `synchronized` lock guards map mutations and lookups while pure tokenisation/TF calculation runs outside the lock. When `image.cache.gcs.enabled=true`, `GcsImageStore` is injected as an `Optional<GcsImageStore>` and warmed up asynchronously at startup (`image.cache.gcs.async-warmup=true`, capped at `MAX_ENTRIES` with `image.cache.gcs.max-concurrent-reads=32`); writes are fire-and-forget on a virtual-thread executor (shut down via `@PreDestroy`), storing the prompt in `BlobInfo` custom metadata on `image.jpg`. `GcsImageStore` is a conditional bean — absent when the property is not `true`.
+
+When a genuine cache miss occurs (cache warmup complete, cache non-empty when `image.missed-prompts.require-non-empty-cache=true`, and Gemini did not cache a result), `ImageService` asynchronously records the exact trimmed frontend `imagePrompt` and TF-IDF diagnostics (zero user PII) via `FirestoreMissedImageStore` (`firestore.enabled=true` and `image.missed-prompts.enabled=true`, disabled by default in `application-local.properties`). Documents in `missed_image_prompts` are keyed by `sha256(prompt.trim())`, debounced per instance (`image.missed-prompts.dedup-window-seconds=60`), bounded by a non-blocking `Semaphore(16)` on virtual threads, and respect a `24h` post-resolution reopen cooldown (`image.missed-prompts.reopen-after-hours=24`, preserving `expireAt` during cooldown and clearing it on reopen for Firestore TTL cleanup).
 
 ### Authentication, User Telemetry & Leaderboard (SecurityConfig, UserStatsService, LeaderboardService, FirestoreUserStore)
 - `SecurityConfig` configures Spring Security as a stateless OAuth2 Resource Server (`auth.enabled=true`). `NimbusJwtDecoder` verifies Firebase RS256 ID tokens against Google's JWK set (`auth.firebase.jwk-set-uri`) and validates `exp`/`iat` (with 60s clock skew), `iss` (`https://securetoken.google.com/<project-id>`), `aud` (`<project-id>`), and non-blank `sub`. `GET /api/user/leaderboard` is permitted for unauthenticated guests while still parsing optional Bearer tokens to highlight the caller's standing.
 - `UserStatsService` sanitizes incoming `StatsSyncRequest` deltas against strict allowlists (`ALLOWED_MODES`, `ALLOWED_CONTEXTS`), clamps deltas to configured bounds, tracks per-game scores (`scoreByMode`), computes consecutive-day streaks (`currentStreakDays`, `longestStreakDays`), and prunes `dailyTimeSeconds` to the most recent 30 days (`stats.sync.max-daily-history-days=30`).
-- When `firestore.enabled=true`, `FirestoreUserStore` persists `UserProfile` documents in the `users` collection (with a top-level indexed `totalScore` field) using Firestore transactions bounded by a `Semaphore(32)` and closes its client on `@PreDestroy`. If Firestore is disabled or unreachable, `UserStatsService` gracefully falls back to an in-memory `ConcurrentHashMap`.
+- When `firestore.enabled=true`, `FirestoreConfig` exposes a single shared `Firestore` bean (`destroyMethod="close"`). `FirestoreUserStore` persists `UserProfile` documents in the `users` collection (with a top-level indexed `totalScore` field) using Firestore transactions bounded by a `Semaphore(32)`. If Firestore is disabled or unreachable, `UserStatsService` gracefully falls back to an in-memory `ConcurrentHashMap`.
 - `LeaderboardService` caches top-N user standings (`getTopLeaderboard` and `getTotalUsersCount`) for 60 seconds, sanitizes child display names to `FirstName L.` (never exposing email addresses), and returns an empty list (`topUsers: []`) when no users exist — never fabricated or mock entries.
 
 ### Rate limiting (RateLimitService)
@@ -183,9 +191,9 @@ When working on illustration caching, prompt matching, or GCS seeding, refer to 
 - **GCS Image Seeding ([`.agents/skills/gcs-image-seeding/SKILL.md`](.agents/skills/gcs-image-seeding/SKILL.md)):** Use for formatting, resizing (`768x336` 60% JPEG via `process_images.py`), auditing coverage (`audit_cache.py`), and syncing processed illustrations to `gs://portugese-kids-image-cache/` (`upload_to_gcs.py`).
 
 > [!IMPORTANT]
-> - **Never use Pollinations** to generate seed images (use Gemini Imagen via `image-generator` subagent).
+> - **Never use Pollinations** to generate seed images (use Gemini Imagen via `image-generator` subagent, with the exact verbatim frontend `imagePrompt`).
 > - **Never upload to GCS** without explicit user confirmation.
-> - **Never commit `non-showing-pictures-prompts.md`** to Git.
+> - **Never commit `non-showing-pictures-prompts.md` or `.missed-prompts-batch.json`** to Git.
 
 ---
 

@@ -14,12 +14,10 @@ import com.google.cloud.firestore.AggregateQuerySnapshot;
 import com.google.cloud.firestore.DocumentReference;
 import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.Firestore;
-import com.google.cloud.firestore.FirestoreOptions;
 import com.google.cloud.firestore.Query;
 import com.google.cloud.firestore.QuerySnapshot;
 import com.google.cloud.firestore.SetOptions;
 import com.mesutuluag.portugeseforkidsbackend.exception.UserStoreException;
-import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,36 +38,13 @@ public class FirestoreUserStore {
 
     @Autowired
     public FirestoreUserStore(
+            Firestore firestore,
             @Value("${firestore.collection.users:users}") String collectionName,
-            @Value("${firestore.max-concurrent-ops:32}") int maxConcurrentOps,
-            @Value("${firestore.project-id:${GOOGLE_CLOUD_PROJECT:placeholder-gcp-project}}") String projectId) {
-        this.collectionName = collectionName;
-        this.semaphore = new Semaphore(maxConcurrentOps > 0 ? maxConcurrentOps : 32);
-        FirestoreOptions options;
-        try {
-            options = FirestoreOptions.newBuilder().setProjectId(projectId).build();
-        } catch (Exception e) {
-            log.warn("[firestore-store] Falling back to default FirestoreOptions: {}", e.getMessage());
-            options = FirestoreOptions.getDefaultInstance();
-        }
-        this.firestore = options.getService();
-        log.info("[firestore-store] initialized for collection='{}', project='{}'", collectionName, options.getProjectId());
-    }
-
-    public FirestoreUserStore(Firestore firestore, String collectionName, int maxConcurrentOps) {
+            @Value("${firestore.max-concurrent-ops:32}") int maxConcurrentOps) {
         this.firestore = firestore;
         this.collectionName = collectionName;
         this.semaphore = new Semaphore(maxConcurrentOps > 0 ? maxConcurrentOps : 32);
-    }
-
-    @PreDestroy
-    void shutdown() {
-        try {
-            firestore.close();
-            log.info("[firestore-store] Closed Firestore client");
-        } catch (Exception e) {
-            log.warn("[firestore-store] Error closing Firestore: {}", e.getMessage());
-        }
+        log.info("[firestore-store] initialized for collection='{}'", collectionName);
     }
 
     public UserProfile getOrCreateProfile(String uid, String email, String displayName) {
