@@ -10,6 +10,8 @@ Supports 3 ways to specify prompts for incoming images:
    python3 process_images.py --image path/to/file.png --prompt "custom prompt here"
 """
 
+from __future__ import annotations
+
 import os
 import sys
 import glob
@@ -189,6 +191,47 @@ def process_batch():
     print(f"\nManifest updated at {MANIFEST_PATH} with {len(manifest)} total cached entries.")
 
 
+def next_seed_id() -> str:
+    """Compute the next sequential M-XXX seed ID from prompts.json and manifest.json."""
+    max_num = 0
+    pattern = re.compile(r"^M-(\d+)$", re.IGNORECASE)
+
+    if PROMPTS_JSON_PATH.exists():
+        try:
+            for key in json.loads(PROMPTS_JSON_PATH.read_text(encoding="utf-8")):
+                m = pattern.match(str(key).strip())
+                if m:
+                    max_num = max(max_num, int(m.group(1)))
+        except Exception:
+            pass
+
+    if MANIFEST_PATH.exists():
+        try:
+            for item in json.loads(MANIFEST_PATH.read_text(encoding="utf-8")):
+                m = pattern.match(str(item.get("id", "")).strip())
+                if m:
+                    max_num = max(max_num, int(m.group(1)))
+        except Exception:
+            pass
+
+    return f"M-{max_num + 1}"
+
+
+def update_prompts_json(item_id: str, prompt: str) -> None:
+    """Register or update item_id -> exact prompt in prompts.json."""
+    prompts_data: dict[str, str] = {}
+    if PROMPTS_JSON_PATH.exists():
+        try:
+            prompts_data = json.loads(PROMPTS_JSON_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            prompts_data = {}
+    prompts_data[item_id] = prompt.strip()
+    PROMPTS_JSON_PATH.write_text(
+        json.dumps(prompts_data, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
+
 def update_manifest_entry(entry: dict) -> int:
     """Upsert a single processed entry into manifest.json and return total entry count."""
     existing_manifest = {}
@@ -196,7 +239,8 @@ def update_manifest_entry(entry: dict) -> int:
         try:
             with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
                 for item in json.load(f):
-                    existing_manifest[item["sha256"]] = item
+                    existing_manifest[entry_key] = item if (entry_key := item.get("sha256")) else None
+            existing_manifest.pop(None, None)
         except Exception:
             pass
     existing_manifest[entry["sha256"]] = entry
@@ -208,16 +252,25 @@ def update_manifest_entry(entry: dict) -> int:
 
 def main():
     parser = argparse.ArgumentParser(description="Process images for GCS image cache")
-    parser.add_argument("--image", help="Single image path to process")
-    parser.add_argument("--prompt", help="Prompt text for single image")
-    parser.add_argument("--id", default="custom", help="Identifier for single image")
+    parser.add_argument("--image", help="Single image path to process (skips incoming/ batch scan)")
+    parser.add_argument("--prompt", help="Exact verbatim prompt text for single image")
+    parser.add_argument(
+        "--id",
+        default="auto",
+        help="Seed identifier (default: 'auto' assigns next sequential M-XXX and updates prompts.json + manifest.json)",
+    )
     args = parser.parse_args()
 
     if args.image and args.prompt:
-        entry = process_single(Path(args.image), args.prompt, args.id)
+        resolved_id = next_seed_id() if (not args.id or args.id.lower() == "auto") else args.id.strip()
+        entry = process_single(Path(args.image), args.prompt, resolved_id)
         if entry:
             total = update_manifest_entry(entry)
-            print(f"Successfully processed single image -> {entry['sha256']} (manifest now has {total} entries)")
+            update_prompts_json(resolved_id, args.prompt)
+            print(
+                f"✓ Processed {resolved_id} ({entry['sha256'][:8]}...) -> processed/{entry['sha256']}/image.jpg "
+                f"(updated prompts.json & manifest.json [{total} total])"
+            )
             print(json.dumps(entry, indent=2))
     else:
         process_batch()

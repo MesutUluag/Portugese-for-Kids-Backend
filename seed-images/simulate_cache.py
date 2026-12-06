@@ -323,8 +323,8 @@ def run_simulation(
             if "missCount" not in it or int(it.get("missCount") or 0) >= min_misses
         ]
     if not inputs:
-        print(f"No valid prompt entries found in {input_path}")
-        sys.exit(1)
+        print(f"No pending prompt entries found in {input_path} — nothing to simulate.")
+        return
 
     print("=" * 80)
     print(f"SEMANTIC IMAGE CACHE SIMULATION (Threshold: {threshold:.2f}, Corpus: {len(corpus)} items)")

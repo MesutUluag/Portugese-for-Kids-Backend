@@ -244,7 +244,7 @@ Returns `null` (→ `503`) only when all steps fail.
 
 - Bounded LRU map (`MAX_ENTRIES = 1000`) — oldest entry is evicted when the cap is reached, keeping `docFreq` in sync.
 - Thread-safe via an internal `synchronized` lock (with tokenisation and TF calculation performed outside the lock).
-- Optional GCS backing (`image.cache.gcs.enabled=true`) — the store is warmed up asynchronously at startup (bounded at `MAX_ENTRIES` and `32` concurrent reads) and written asynchronously (fire-and-forget virtual-thread executor with `@PreDestroy` shutdown) as a single `image.jpg` object with custom `prompt` metadata on each new Gemini result.
+- Optional GCS backing (`image.cache.gcs.enabled=true`) — the store is warmed up asynchronously at startup (bounded at `MAX_ENTRIES` and `32` concurrent reads), incrementally refreshed every 30 minutes (`image.cache.gcs.refresh-enabled=true`, `image.cache.gcs.refresh-interval-ms=1800000`) to pick up newly uploaded seed images without restarting, and written asynchronously (fire-and-forget virtual-thread executor with `@PreDestroy` shutdown) as a single `image.jpg` object with custom `prompt` metadata on each new Gemini result.
 - **Missed-prompt persistence (`image.missed-prompts.enabled=true`):** Genuine cache misses (after GCS warmup completes and when Gemini did not cache a result) are persisted asynchronously to Cloud Firestore (`missed_image_prompts/{sha256}`) with the exact trimmed frontend `imagePrompt`, TF-IDF diagnostics, and deduplicated `missCount` (zero user PII). Offline tooling (`seed-images/fetch_missed_prompts.py` + `simulate_cache.py`) pulls `PENDING` prompts for cache-rule fixes or seed illustration generation and marks processed records `RESOLVED` with an `expireAt` timestamp (default 14 days) for automatic Firestore TTL cleanup.
 
 ---
@@ -282,6 +282,8 @@ Counters automatically roll over at midnight UTC and can be disabled for local t
 | `SERVER_ADDRESS` | ❌ | `127.0.0.1` | Bind address (`0.0.0.0` for Cloud Run) |
 | `PORT` | ❌ | `8081` | HTTP port (`8080` for Cloud Run) |
 | `image.cache.gcs.enabled` | ❌ | `true` | Enable GCS-backed image cache |
+| `image.cache.gcs.refresh-enabled` | ❌ | `true` | Enable periodic incremental GCS refresh for newly uploaded seed images |
+| `image.cache.gcs.refresh-interval-ms` | ❌ | `1800000` | Incremental GCS refresh interval in ms (default: 30 minutes) |
 | `image.cache.gcs.bucket` | ❌ | `portugese-kids-image-cache` | GCS bucket name |
 | `image.cache.gcs.prefix` | ❌ | `image-cache` | Object key prefix inside the bucket |
 | `IMAGE_MISSED_PROMPTS_ENABLED` | ❌ | `true` (`false` in `local`) | Persist genuine semantic-cache misses to Firestore (`missed_image_prompts`) |

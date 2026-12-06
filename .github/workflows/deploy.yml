@@ -3,6 +3,11 @@ name: Deploy to Cloud Run
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'seed-images/**'
+      - '.agents/**'
+      - 'README.md'
+      - 'AGENT.md'
 
 jobs:
   deploy:

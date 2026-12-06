@@ -489,11 +489,66 @@ public class SemanticImageCache {
                         }
                     }
                 }
-                log.info("[semantic-cache] warmed {} entries from GCS", prepared.size());
+            log.info("[semantic-cache] warmed {} entries from GCS", prepared.size());
             });
         } finally {
             warmupComplete.set(true);
         }
+    }
+
+    /**
+     * Incrementally load any newly uploaded GCS seed images whose SHA-256 hash is not yet
+     * present in memory, so newly seeded illustrations become active without restarting the service.
+     *
+     * @return number of newly added entries
+     */
+    public int refreshFromGcs() {
+        if (gcsStore.isEmpty() || !warmupComplete.get()) {
+            return 0;
+        }
+        Set<String> knownPrompts;
+        synchronized (lock) {
+            knownPrompts = Set.copyOf(cache.keySet());
+        }
+
+        java.util.HashSet<String> knownHashes = new java.util.HashSet<>(knownPrompts.size() * 2);
+        for (String prompt : knownPrompts) {
+            knownHashes.add(GcsImageStore.sha256(prompt));
+            String trimmed = prompt.trim();
+            if (!trimmed.equals(prompt)) {
+                knownHashes.add(GcsImageStore.sha256(trimmed));
+            }
+        }
+
+        List<GcsImageStore.Entry> newEntries = gcsStore.get().loadNewEntries(knownHashes, maxEntries);
+        if (newEntries.isEmpty()) {
+            log.debug("[semantic-cache] incremental GCS refresh found 0 new entries");
+            return 0;
+        }
+
+        List<Map.Entry<String, CacheEntry>> prepared = new ArrayList<>(newEntries.size());
+        for (GcsImageStore.Entry e : newEntries) {
+            if (e.prompt() != null && e.jpeg() != null && e.jpeg().length > 0) {
+                prepared.add(Map.entry(e.prompt(), new CacheEntry(e.jpeg(), toTf(e.prompt()))));
+            }
+        }
+
+        int added = 0;
+        int totalSize;
+        synchronized (lock) {
+            for (Map.Entry<String, CacheEntry> item : prepared) {
+                if (!cache.containsKey(item.getKey())) {
+                    putEntryLocked(item.getKey(), item.getValue());
+                    added++;
+                }
+            }
+            totalSize = cache.size();
+        }
+
+        if (added > 0) {
+            log.info("[semantic-cache] incremental GCS refresh added {} new entries (total={})", added, totalSize);
+        }
+        return added;
     }
 
     private final class LruMap extends LinkedHashMap<String, CacheEntry> {

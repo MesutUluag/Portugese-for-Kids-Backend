@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -65,10 +66,14 @@ public class GcsImageStore {
             @Value("${image.cache.gcs.bucket}") String bucket,
             @Value("${image.cache.gcs.prefix:image-cache}") String prefix,
             @Value("${image.cache.gcs.max-concurrent-reads:32}") int maxConcurrentReads) {
+        this(StorageOptions.getDefaultInstance().getService(), bucket, prefix, maxConcurrentReads);
+    }
+
+    GcsImageStore(Storage storage, String bucket, String prefix, int maxConcurrentReads) {
         this.bucket             = bucket;
         this.prefix             = prefix.endsWith("/") ? prefix.substring(0, prefix.length() - 1) : prefix;
         this.maxConcurrentReads = maxConcurrentReads > 0 ? maxConcurrentReads : DEFAULT_MAX_CONCURRENT_READS;
-        this.storage            = StorageOptions.getDefaultInstance().getService();
+        this.storage            = storage;
         log.info("[gcs-store] initialised bucket='{}' prefix='{}'", bucket, this.prefix);
     }
 
@@ -105,23 +110,50 @@ public class GcsImageStore {
      * @return list of (prompt, jpeg) pairs; never null
      */
     public List<Entry> loadAll(int maxEntries) {
+        return loadNewEntries(Set.of(), maxEntries);
+    }
+
+    /**
+     * Incrementally load up to {@code maxEntries} cache entries whose SHA-256 directory
+     * hash is not present in {@code knownPromptHashes}.
+     *
+     * <p>Uses a single GCS list call (name + metadata only) and downloads JPEG bytes
+     * strictly for newly discovered hashes.
+     *
+     * @param knownPromptHashes lowercase SHA-256 hashes already present in memory
+     * @param maxEntries        maximum number of new entries to download
+     * @return newly loaded (prompt, jpeg) pairs; never null
+     */
+    public List<Entry> loadNewEntries(Set<String> knownPromptHashes, int maxEntries) {
         if (maxEntries <= 0) {
             return List.of();
         }
+        Set<String> existing = knownPromptHashes != null ? knownPromptHashes : Set.of();
         try {
-            // Collect up to maxEntries image blobs (name + metadata only).
+            // Collect up to maxEntries image blobs (name + metadata only), skipping known hashes.
             List<Blob> imageBlobs = StreamSupport.stream(
                             storage.list(bucket,
                                     Storage.BlobListOption.prefix(prefix + "/"),
                                     Storage.BlobListOption.fields(Storage.BlobField.NAME, Storage.BlobField.METADATA))
                                     .iterateAll().spliterator(), false)
                     .filter(blob -> blob.getName().endsWith("/" + JPEG_NAME))
+                    .filter(blob -> {
+                        if (existing.isEmpty()) {
+                            return true;
+                        }
+                        String hash = extractHashFromBlobName(blob.getName());
+                        return hash == null || !existing.contains(hash);
+                    })
                     .limit(maxEntries)
                     .toList();
 
+            if (imageBlobs.isEmpty()) {
+                return List.of();
+            }
+
             Semaphore readPermits = new Semaphore(maxConcurrentReads);
 
-            // Read each entry in parallel using bounded virtual threads.
+            // Read each new entry in parallel using bounded virtual threads.
             List<CompletableFuture<Entry>> futures = imageBlobs.stream()
                     .map(blob -> CompletableFuture.supplyAsync(() -> {
                         boolean acquired = false;
@@ -161,10 +193,12 @@ public class GcsImageStore {
                     .filter(e -> e != null)
                     .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
 
-            log.info("[gcs-store] loaded {} entries from GCS", results.size());
+            log.info("[gcs-store] loaded {} {}entries from GCS",
+                    results.size(), existing.isEmpty() ? "" : "new ");
             return results;
         } catch (Exception e) {
-            log.error("[gcs-store] loadAll failed — cache will start empty: {}", e.getMessage());
+            log.error("[gcs-store] {} failed: {}",
+                    existing.isEmpty() ? "loadAll" : "loadNewEntries", e.getMessage());
             return List.of();
         }
     }
@@ -195,7 +229,19 @@ public class GcsImageStore {
     // Helpers
     // -----------------------------------------------------------------------
 
-    private static String sha256(String text) {
+    static String extractHashFromBlobName(String blobName) {
+        if (blobName == null) {
+            return null;
+        }
+        int lastSlash = blobName.lastIndexOf('/');
+        if (lastSlash <= 0) {
+            return null;
+        }
+        int prevSlash = blobName.lastIndexOf('/', lastSlash - 1);
+        return prevSlash >= 0 ? blobName.substring(prevSlash + 1, lastSlash) : blobName.substring(0, lastSlash);
+    }
+
+    static String sha256(String text) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] hash = md.digest(text.getBytes(StandardCharsets.UTF_8));

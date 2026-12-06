@@ -6,7 +6,7 @@ description: >-
   (`gs://portugese-kids-image-cache/image-cache/`).
 license: Apache-2.0
 metadata:
-  version: 2.1.0
+  version: 2.2.0
 ---
 
 # GCS Image Seeding Skill
@@ -25,58 +25,26 @@ Use this skill whenever you need to add, inspect, format, or upload story illust
 
 To add new images to the cache:
 
-### Step 1: Provide the Image & Prompt
-Choose one of these methods to stage files into [`Portugese-for-Kids-Backend/seed-images/incoming/`](file:///Users/mesutuluag/Documents/codingProjects/practice-portuguese/Portugese-for-Kids-Backend/seed-images/incoming/):
-
-* **Method A (Sequential `M-XXX` ID + Sidecar `.txt` — Recommended):**  
-  1. Name the image with the next sequential ID (e.g. `M-150.jpg`) and place a companion `M-150.txt` in `Portugese-for-Kids-Backend/seed-images/incoming/` containing the exact prompt text.
-  2. Register `"M-150": "<exact prompt>"` in [`Portugese-for-Kids-Backend/seed-images/prompts.json`](file:///Users/mesutuluag/Documents/codingProjects/practice-portuguese/Portugese-for-Kids-Backend/seed-images/prompts.json).
-* **Method B (Known Story ID / Code in `prompts.json`):**  
-  Name the file with a known ID from `prompts.json` (e.g. `M-01.jpg`, `school-02.png`).
-* **Method C (CLI single file):**  
-  ```bash
-  python3 Portugese-for-Kids-Backend/seed-images/process_images.py --image path/to/my_image.png --prompt "exact prompt string" --id "M-150"
-  ```
-
-### Step 2: Process & Validate Locally
-Run the automated image processing pipeline (requires `Pillow`; use host Python or `BypassSandbox: true` if run by a sandboxed agent):
+### Step 1 & 2: Process & Auto-Register (Recommended Single Command)
+Pass any generated image directly to `process_images.py` — it auto-assigns the next sequential `M-XXX` ID, resizes to **`768 × 336`** (alpha flattened onto `#FFFFFF`, **60% baseline JPEG** ~35–65 KB), computes `sha256(prompt.strip())`, writes `processed/<sha256>/image.jpg`, and updates both [`manifest.json`](file:///Users/mesutuluag/Documents/codingProjects/practice-portuguese/Portugese-for-Kids-Backend/seed-images/manifest.json) and [`prompts.json`](file:///Users/mesutuluag/Documents/codingProjects/practice-portuguese/Portugese-for-Kids-Backend/seed-images/prompts.json) without touching `incoming/`:
 ```bash
-python3 Portugese-for-Kids-Backend/seed-images/process_images.py
+python3 Portugese-for-Kids-Backend/seed-images/process_images.py \
+  --image /path/to/generated.jpg \
+  --prompt "<exact verbatim frontend prompt>"
 ```
-This automatically:
-1. Flattens transparency onto a solid white background (`#FFFFFF`).
-2. Resizes the image to the standard desktop/mobile ratio: **`768 x 336`** pixels.
-3. Compresses to baseline **JPEG at 60% quality** (`~40–60 KB`).
-4. Generates the exact SHA-256 hash matching `prompt.strip()` UTF-8 bytes.
-5. Stages `image.jpg` and `prompt.txt` in [`Portugese-for-Kids-Backend/seed-images/processed/<sha256>/`](file:///Users/mesutuluag/Documents/codingProjects/practice-portuguese/Portugese-for-Kids-Backend/seed-images/processed/).
-6. Updates [`Portugese-for-Kids-Backend/seed-images/manifest.json`](file:///Users/mesutuluag/Documents/codingProjects/practice-portuguese/Portugese-for-Kids-Backend/seed-images/manifest.json).
+*(Batch fallback: drop `M-XXX.jpg` + `M-XXX.txt` into `seed-images/incoming/` and run `python3 Portugese-for-Kids-Backend/seed-images/process_images.py`.)*
 
-### Step 3: Simulate or Audit Cache Coverage (Optional)
-* **Simulate natural story prompts** (live rules from `SemanticImageCache.java`):
-  ```bash
-  python3 Portugese-for-Kids-Backend/seed-images/simulate_cache.py
-  ```
-* **Audit canonical story prompt templates**:
-  ```bash
-  python3 Portugese-for-Kids-Backend/seed-images/audit_cache.py
-  ```
-
-### Step 4: Upload to Google Cloud Storage (Requires Explicit User Approval)
-Preview changes first with dry-run:
+### Step 3: Upload to GCS & Close Firestore Loop (Requires Explicit User Approval)
+Preview first with `--dry-run`:
 ```bash
-python3 Portugese-for-Kids-Backend/seed-images/upload_to_gcs.py --sha <hash_prefix> --dry-run
+python3 Portugese-for-Kids-Backend/seed-images/upload_to_gcs.py --sha <h1,h2> --resolve-firestore --dry-run
 ```
 
-Once explicitly confirmed by the user, upload to GCS (requires `BypassSandbox: true` for `gcloud` credentials access):
+Once explicitly confirmed by the user, upload `image.jpg` (with `custom-metadata=prompt=...`) and mark the hashes `RESOLVED` (14-day TTL) in Firestore in one command (`BypassSandbox: true` for `gcloud` credentials):
 ```bash
-python3 Portugese-for-Kids-Backend/seed-images/upload_to_gcs.py --sha <hash_prefix>
+python3 Portugese-for-Kids-Backend/seed-images/upload_to_gcs.py --sha <h1,h2> --resolve-firestore
 ```
-*(Or upload all un-uploaded manifest entries: `python3 Portugese-for-Kids-Backend/seed-images/upload_to_gcs.py`)*
-
-Finally, verify the uploaded object and its `custom_fields.prompt` metadata in GCS:
-```bash
-gcloud storage objects describe "gs://portugese-kids-image-cache/image-cache/<full_sha256>/image.jpg"
-```
+*(Pass `--include-prompt-txt` only if you also want the legacy sibling `prompt.txt`. Warm Cloud Run instances automatically pick up newly uploaded GCS images within 30 minutes via incremental refresh — no restart needed.)*
 
 ---
 

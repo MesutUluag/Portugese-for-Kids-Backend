@@ -11,7 +11,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anySet;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -683,5 +688,56 @@ class SemanticImageCacheTest {
         assertThat(asyncCache.isWarmupComplete()).isTrue();
         assertThat(asyncCache.size()).isEqualTo(1);
         assertThat(asyncCache.lookup("unmatched prompt").cacheReady()).isTrue();
+    }
+
+    @Test
+    void refreshFromGcs_loadsOnlyNewEntriesAndSkipsWhileWarmingUp() {
+        String existingPrompt = "child reading book at school";
+        String newPrompt = "a child in the backseat of a car looking at a map";
+        String existingHash = GcsImageStore.sha256(existingPrompt);
+
+        GcsImageStore mockStore = mock(GcsImageStore.class);
+        when(mockStore.loadAll(1000)).thenReturn(List.of(
+                new GcsImageStore.Entry(existingPrompt, IMAGE_A)
+        ));
+        when(mockStore.loadNewEntries(argThat(hashes -> hashes.contains(existingHash)), eq(1000)))
+                .thenReturn(List.of(new GcsImageStore.Entry(newPrompt, IMAGE_B)));
+
+        SemanticImageCache gcsCache = new SemanticImageCache(Optional.of(mockStore), false);
+        assertThat(gcsCache.size()).isEqualTo(1);
+
+        int added = gcsCache.refreshFromGcs();
+        assertThat(added).isEqualTo(1);
+        assertThat(gcsCache.size()).isEqualTo(2);
+        assertThat(gcsCache.get(newPrompt)).isEqualTo(IMAGE_B);
+
+        // Verify blob hash extraction helper
+        assertThat(GcsImageStore.extractHashFromBlobName("image-cache/" + existingHash + "/image.jpg"))
+                .isEqualTo(existingHash);
+        assertThat(GcsImageStore.extractHashFromBlobName("malformed.jpg")).isNull();
+    }
+
+    @Test
+    void refreshFromGcs_whenNoGcsStore_returnsZero() {
+        assertThat(cache.refreshFromGcs()).isZero();
+    }
+
+    @Test
+    void refreshFromGcs_whileAsyncWarmupInProgress_skipsRefresh() throws Exception {
+        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch finish = new CountDownLatch(1);
+
+        GcsImageStore slowStore = mock(GcsImageStore.class);
+        when(slowStore.loadAll(1000)).thenAnswer(inv -> {
+            started.countDown();
+            finish.await(5, TimeUnit.SECONDS);
+            return List.of();
+        });
+
+        SemanticImageCache asyncCache = new SemanticImageCache(Optional.of(slowStore), true);
+        assertThat(started.await(2, TimeUnit.SECONDS)).isTrue();
+        assertThat(asyncCache.refreshFromGcs()).isZero();
+        verify(slowStore, never()).loadNewEntries(anySet(), anyInt());
+        finish.countDown();
     }
 }

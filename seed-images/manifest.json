@@ -1230,5 +1230,21 @@
     "prompt": "a father driving a car while looking at a GPS screen with his child in the back seat, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
     "destination_blob_image": "image-cache/f850e708081d131dfa455619601e645197b31f22951b68ff6058c5a2c1a28730/image.jpg",
     "destination_blob_prompt": "image-cache/f850e708081d131dfa455619601e645197b31f22951b68ff6058c5a2c1a28730/prompt.txt"
+  },
+  {
+    "id": "M-155",
+    "filename": "driver_speedometer_storybook_v2_1796554356014.jpg",
+    "sha256": "0a0b8990900f4a454aac86e4eb8eb318d532117d7575c8595c712fa4ac50290f",
+    "prompt": "a driver looking at the speedometer while driving on a sunny Portuguese road, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/0a0b8990900f4a454aac86e4eb8eb318d532117d7575c8595c712fa4ac50290f/image.jpg",
+    "destination_blob_prompt": "image-cache/0a0b8990900f4a454aac86e4eb8eb318d532117d7575c8595c712fa4ac50290f/prompt.txt"
+  },
+  {
+    "id": "M-156",
+    "filename": "portuguese_road_speed_camera_v3_1796554393577.jpg",
+    "sha256": "29ccb150e81777e31d9d6199ff8473944f90346b138ea4f81514c34e278f818f",
+    "prompt": "a child in a Portuguese road with traffic, There is a speed camera there mind the speed, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/29ccb150e81777e31d9d6199ff8473944f90346b138ea4f81514c34e278f818f/image.jpg",
+    "destination_blob_prompt": "image-cache/29ccb150e81777e31d9d6199ff8473944f90346b138ea4f81514c34e278f818f/prompt.txt"
   }
 ]
