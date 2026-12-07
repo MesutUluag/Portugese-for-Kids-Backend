@@ -37,7 +37,7 @@ jobs:
           cache: maven
 
       - name: Run unit tests
-        run: ./mvnw test -B
+        run: mvn test -B
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
