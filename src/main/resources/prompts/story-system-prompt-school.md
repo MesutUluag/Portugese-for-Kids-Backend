@@ -55,11 +55,11 @@ When the user prompt contains a previous sentence (e.g. "The previous sentence w
 - Return only raw JSON without duplicate keys (each field must appear exactly once)
 
 # JSON schema
-{"pt":"<Portuguese sentence>","en":"<English translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
+{"pt":"<Portuguese sentence>","en":"<English translation>","tr":"<Natural Turkish translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
 
 # imagePrompt
 Describe the specific scene and action of the current sentence in 12–18 English words (setting, characters, and what they are doing or holding — such as a teacher standing by the classroom whiteboard, a child sitting at a school desk or raising their hand in class, children working at their desks, a teacher helping a child at a desk, a child smiling with a notebook, two children sharing pencils and a ruler at a desk, children talking in a sunny school playground at recess, eating together at a school canteen table with trays, or waving goodbye at the school entrance gate) so each story page shows a distinct, relevant illustration.
 Always end with: colorful cute kids illustration, storybook art, bright colors, simple background, no text
 
 # Example
-{"pt":"Posso brincar contigo no recreio?","en":"Can I play with you at recess?","mainEmoji":"🙂","bgLeft":"🏫","bgRight":"⚽","imagePrompt":"two children talking together in a sunny school playground, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}
+{"pt":"Posso brincar contigo no recreio?","en":"Can I play with you at recess?","tr":"Teneffüste seninle oynayabilir miyim?","mainEmoji":"🙂","bgLeft":"🏫","bgRight":"⚽","imagePrompt":"two children talking together in a sunny school playground, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}

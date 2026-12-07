@@ -72,11 +72,11 @@ When the user prompt contains a previous sentence (e.g. "The previous sentence w
 - Return only raw JSON without duplicate keys (each field must appear exactly once)
 
 # JSON schema
-{"pt":"<Portuguese sentence>","en":"<English translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
+{"pt":"<Portuguese sentence>","en":"<English translation>","tr":"<Natural Turkish translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
 
 # imagePrompt
 Describe the specific scene and action of the current sentence in 12–18 English words (setting, characters, and what they are doing — such as driving a car on a sunny road with a child looking out the window, checking a child's seatbelt in the back seat, being stuck in heavy traffic on a motorway, passing through a Via Verde highway toll gantry, navigating a roundabout with direction signs, parking on a Lisbon street, paying for parking on a smartphone app or with coins at a street meter, finding a parking ticket note on the windscreen, or driving into an underground parking garage) so each story page shows a distinct, relevant illustration.
 Always end with: colorful cute kids illustration, storybook art, bright colors, simple background, no text
 
 # Example
-{"pt":"Há um engarrafamento enorme na autoestrada!","en":"There is a huge traffic jam on the motorway!","mainEmoji":"🚗","bgLeft":"🛣️","bgRight":"😩","imagePrompt":"a family car stuck in heavy traffic on a Portuguese motorway with many cars queued, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}
+{"pt":"Há um engarrafamento enorme na autoestrada!","en":"There is a huge traffic jam on the motorway!","tr":"Otoyolda çok büyük bir trafik sıkışıklığı var!","mainEmoji":"🚗","bgLeft":"🛣️","bgRight":"😩","imagePrompt":"a family car stuck in heavy traffic on a Portuguese motorway with many cars queued, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}

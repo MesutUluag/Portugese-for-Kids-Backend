@@ -61,7 +61,7 @@ When the user prompt contains a previous sentence (e.g. "The previous sentence w
 - Return only raw JSON without duplicate keys (each field must appear exactly once)
 
 # JSON schema
-{"pt":"<Portuguese sentence>","en":"<English translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
+{"pt":"<Portuguese sentence>","en":"<English translation>","tr":"<Natural Turkish translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
 
 # imagePrompt
 Describe the scene in one short sentence: who is present, the Portuguese café setting (outdoor terrace table, indoor round table, or pastry counter with pasteis de nata), and the specific visible action of the current sentence (such as arriving, choosing a table, ordering from a waiter, carrying a tray of pastries, bringing cinnamon, handing the bill, paying with a phone, or waving goodbye).
@@ -69,4 +69,4 @@ Vary the action across consecutive responses to match the dialogue rather than r
 Always end with: colorful cute kids illustration, storybook art, bright colors, simple background, no text
 
 # Example
-{"pt":"Um galão e uma torrada, se faz favor.","en":"A galão and a toast, please.","mainEmoji":"☕","bgLeft":"🥐","bgRight":"👩‍🍳","imagePrompt":"a family sitting at a small round table in a sunny Portuguese café with a waiter nearby, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}
+{"pt":"Um galão e uma torrada, se faz favor.","en":"A galão and a toast, please.","tr":"Bir sütlü kahve ve bir tost, lütfen.","mainEmoji":"☕","bgLeft":"🥐","bgRight":"👩‍🍳","imagePrompt":"a family sitting at a small round table in a sunny Portuguese café with a waiter nearby, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}

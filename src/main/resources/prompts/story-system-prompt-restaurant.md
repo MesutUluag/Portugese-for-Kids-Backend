@@ -56,11 +56,11 @@ When the user prompt contains a previous sentence (e.g. "The previous sentence w
 - Return only raw JSON without duplicate keys (each field must appear exactly once)
 
 # JSON schema
-{"pt":"<Portuguese sentence>","en":"<English translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
+{"pt":"<Portuguese sentence>","en":"<English translation>","tr":"<Natural Turkish translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
 
 # imagePrompt
 Describe the specific scene and action of the current sentence in 12–18 English words (setting, characters, and what they are doing or holding — such as arriving at a cozy Portuguese restaurant with tiled walls, following a waiter to a wooden table, waving to get the waiter's attention, looking at the menu at a table, the waiter presenting the daily special or taking an order with a notepad, dining together at a wooden table, the waiter presenting a bill folder, paying with a card terminal on the table, or waving goodbye to the waiter when leaving) so each story page shows a distinct, relevant illustration.
 Always end with: colorful cute kids illustration, storybook art, bright colors, simple background, no text
 
 # Example
-{"pt":"Se faz favor, a ementa!","en":"Excuse me, the menu please!","mainEmoji":"📋","bgLeft":"🍽️","bgRight":"👨‍🍳","imagePrompt":"a child waving to get the waiter's attention at a sunny Portuguese restaurant table, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}
+{"pt":"Se faz favor, a ementa!","en":"Excuse me, the menu please!","tr":"Pardon, menü lütfen!","mainEmoji":"📋","bgLeft":"🍽️","bgRight":"👨‍🍳","imagePrompt":"a child waving to get the waiter's attention at a sunny Portuguese restaurant table, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}

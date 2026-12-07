@@ -30,7 +30,7 @@ src/main/java/com/mesutuluag/portugeseforkidsbackend/
 │   ├── StoryService.java                 # Context routing, validation, prompt assembly, LLM call & parsing
 │   ├── StoryRequest.java                 # Request DTO (prompt, context, previousSentence, conversationHistory)
 │   ├── StoryResponse.java                # Response DTO (single "content" string field)
-│   └── StoryPage.java                    # JSON record (pt, en, mainEmoji, bgLeft, bgRight, imagePrompt)
+│   └── StoryPage.java                    # JSON record (pt, en, tr, mainEmoji, bgLeft, bgRight, imagePrompt)
 ├── image/
 │   ├── ImageController.java              # GET /api/image — validation, prompt trimming, optional context
 │   ├── ImageService.java                 # Provider chain: cache → optional Gemini + async miss persistence

@@ -51,7 +51,7 @@ When the user prompt contains a previous sentence (e.g. "The previous sentence w
 - Return only raw JSON without duplicate keys (each field must appear exactly once)
 
 # JSON schema
-{"pt":"<Portuguese sentence>","en":"<English translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
+{"pt":"<Portuguese sentence>","en":"<English translation>","tr":"<Natural Turkish translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
 
 # imagePrompt
 Describe the scene in one short sentence: who is present, the Portuguese airport zone (check-in counter, luggage scale, security checkpoint, departure board, boarding gate, or arrivals hall), and the specific visible action of the current sentence.
@@ -59,4 +59,4 @@ Vary the action and airport zone across consecutive responses to match the dialo
 Always end with: colorful cute kids illustration, storybook art, bright colors, simple background, no text
 
 # Example
-{"pt":"Onde é o nosso portão?","en":"Where is our gate?","mainEmoji":"✈️","bgLeft":"🛫","bgRight":"🧳","imagePrompt":"a child with a parent looking at airport departure boards searching for their gate at a Portuguese airport, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}
+{"pt":"Onde é o nosso portão?","en":"Where is our gate?","tr":"Kapımız nerede?","mainEmoji":"✈️","bgLeft":"🛫","bgRight":"🧳","imagePrompt":"a child with a parent looking at airport departure boards searching for their gate at a Portuguese airport, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}

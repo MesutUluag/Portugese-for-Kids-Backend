@@ -2,18 +2,24 @@ package com.mesutuluag.portugeseforkidsbackend.story;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public record StoryPage(
 		@JsonProperty("pt")
-		@JsonPropertyDescription("A1-level European Portuguese sentence a child would say or hear at school")
+		@JsonPropertyDescription("A1-level European Portuguese sentence a child would say or hear in the current scenario")
 		String pt,
 
 		@JsonProperty("en")
 		@JsonPropertyDescription("Natural English translation of the Portuguese sentence")
 		String en,
+
+		@JsonProperty("tr")
+		@JsonPropertyDescription("Natural, idiomatic Turkish translation translated directly from the European Portuguese sentence, preserving every phrase and matching the exact speaker register (informal 'sen' vs polite 'siz')")
+		String tr,
 
 		@JsonProperty("mainEmoji")
 		@JsonPropertyDescription("One emoji representing the main character or subject of the sentence")
@@ -35,12 +41,14 @@ public record StoryPage(
 	public StoryPage(
 			@JsonProperty("pt") String pt,
 			@JsonProperty("en") String en,
+			@JsonProperty("tr") String tr,
 			@JsonProperty("mainEmoji") String mainEmoji,
 			@JsonProperty("bgLeft") String bgLeft,
 			@JsonProperty("bgRight") String bgRight,
 			@JsonProperty("imagePrompt") String imagePrompt) {
 		this.pt = pt;
 		this.en = en;
+		this.tr = tr;
 		this.mainEmoji = mainEmoji;
 		this.bgLeft = bgLeft;
 		this.bgRight = bgRight;

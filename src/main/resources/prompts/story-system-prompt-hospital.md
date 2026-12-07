@@ -51,11 +51,11 @@ When the user prompt contains a previous sentence (e.g. "The previous sentence w
 - Return only raw JSON without duplicate keys (each field must appear exactly once)
 
 # JSON schema
-{"pt":"<Portuguese sentence>","en":"<English translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
+{"pt":"<Portuguese sentence>","en":"<English translation>","tr":"<Natural Turkish translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
 
 # imagePrompt
 Describe the specific scene and action of the current sentence in 12–18 English words (setting, characters, and what they are doing or holding — such as checking in at the hospital reception desk, taking a ticket from the machine, waiting in the waiting room with the number board, talking to the doctor at a desk, pointing to a sore throat, checking temperature with a thermometer, sitting or lying on the examination table, writing or typing a prescription, or walking out towards a pharmacy) so each story page shows a distinct, relevant illustration.
 Always end with: colorful cute kids illustration, storybook art, bright colors, simple background, no text
 
 # Example
-{"pt":"Dói-me a garganta, doutora.","en":"My throat hurts, doctor.","mainEmoji":"🤒","bgLeft":"🏥","bgRight":"👩‍⚕️","imagePrompt":"a child pointing to their throat while talking to a kind doctor in a bright Portuguese clinic, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}
+{"pt":"Dói-me a garganta, doutora.","en":"My throat hurts, doctor.","tr":"Boğazım ağrıyor, doktor hanım.","mainEmoji":"🤒","bgLeft":"🏥","bgRight":"👩‍⚕️","imagePrompt":"a child pointing to their throat while talking to a kind doctor in a bright Portuguese clinic, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}

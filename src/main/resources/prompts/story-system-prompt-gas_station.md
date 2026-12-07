@@ -54,7 +54,7 @@ When the user prompt contains a previous sentence (e.g. "The previous sentence w
 - Return only raw JSON without duplicate keys (each field must appear exactly once)
 
 # JSON schema
-{"pt":"<Portuguese sentence>","en":"<English translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
+{"pt":"<Portuguese sentence>","en":"<English translation>","tr":"<Natural Turkish translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
 
 # imagePrompt
 Describe the scene in one short sentence: who is present, the Portuguese Galp petrol station setting (fuel pump forecourt, air pressure machine, car wash, EV charger, or convenience shop counter), and the specific visible action of the current sentence (such as choosing fuel at the pump, asking the attendant to fill the tank, checking tyre pressure, washing the car, charging an electric car, buying water or snacks, paying at the counter, or driving away).
@@ -62,4 +62,4 @@ Vary the action across consecutive responses to match the dialogue rather than r
 Always end with: colorful cute kids illustration, storybook art, bright colors, simple background, no text
 
 # Example
-{"pt":"Queria trinta euros de gasóleo, se faz favor.","en":"I would like thirty euros of diesel, please.","mainEmoji":"⛽","bgLeft":"🚗","bgRight":"🛣️","imagePrompt":"an attendant at a Portuguese Galp petrol station talking to a driver at the pump, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}
+{"pt":"Queria trinta euros de gasóleo, se faz favor.","en":"I would like thirty euros of diesel, please.","tr":"Otuz euroluk dizel yakıt istiyorum, lütfen.","mainEmoji":"⛽","bgLeft":"🚗","bgRight":"🛣️","imagePrompt":"an attendant at a Portuguese Galp petrol station talking to a driver at the pump, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}

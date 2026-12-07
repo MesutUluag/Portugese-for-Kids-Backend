@@ -134,7 +134,7 @@ Unknown values fall back to `school`.
 
 ```json
 {
-  "content": "{\"pt\":\"Posso brincar contigo no recreio?\",\"en\":\"Can I play with you at recess?\",\"mainEmoji\":\"🙂\",\"bgLeft\":\"🏫\",\"bgRight\":\"⚽\",\"imagePrompt\":\"two children smiling and playing together in a sunny school playground, colorful cute kids illustration, storybook art, bright colors, simple background, no text\"}"
+  "content": "{\"pt\":\"Posso brincar contigo no recreio?\",\"en\":\"Can I play with you at recess?\",\"tr\":\"Teneffüste seninle oynayabilir miyim?\",\"mainEmoji\":\"🙂\",\"bgLeft\":\"🏫\",\"bgRight\":\"⚽\",\"imagePrompt\":\"two children smiling and playing together in a sunny school playground, colorful cute kids illustration, storybook art, bright colors, simple background, no text\"}"
 }
 ```
 
@@ -144,6 +144,7 @@ The `content` field is a JSON-serialised `StoryPage`:
 |---|---|---|
 | `pt` | string | A1-level European Portuguese sentence (4–8 words) |
 | `en` | string | English translation |
+| `tr` | string | Natural Turkish translation directly from `pt` (preserving register and all phrases) |
 | `mainEmoji` | string | Single emoji representing the main subject |
 | `bgLeft` | string | Left background decoration emoji |
 | `bgRight` | string | Right background decoration emoji |

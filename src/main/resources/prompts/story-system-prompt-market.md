@@ -53,11 +53,11 @@ When the user prompt contains a previous sentence (e.g. "The previous sentence w
 - Return only raw JSON without duplicate keys (each field must appear exactly once)
 
 # JSON schema
-{"pt":"<Portuguese sentence>","en":"<English translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
+{"pt":"<Portuguese sentence>","en":"<English translation>","tr":"<Natural Turkish translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
 
 # imagePrompt
 Describe the specific scene and action of the current sentence in 12–18 English words (setting, characters, and what they are doing or holding — such as browsing a fruit and vegetable stall, asking the shopkeeper the price of apples, receiving a bag of potatoes, talking to the fishmonger at the fish counter, ordering sliced cheese and ham at the deli counter, weighing fruit on a digital produce scale, walking down a supermarket aisle with a trolley, asking an employee for an aisle, paying at the checkout counter with a cashier, or leaving the supermarket with a shopping bag) so each story page shows a distinct, relevant illustration.
 Always end with: colorful cute kids illustration, storybook art, bright colors, simple background, no text
 
 # Example
-{"pt":"Quanto é o quilo de maçãs?","en":"How much is a kilo of apples?","mainEmoji":"🍎","bgLeft":"🛒","bgRight":"🏪","imagePrompt":"a child pointing at apples at a Portuguese market stall asking the price to a friendly shopkeeper, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}
+{"pt":"Quanto é o quilo de maçãs?","en":"How much is a kilo of apples?","tr":"Elmanın kilosu ne kadar?","mainEmoji":"🍎","bgLeft":"🛒","bgRight":"🏪","imagePrompt":"a child pointing at apples at a Portuguese market stall asking the price to a friendly shopkeeper, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}

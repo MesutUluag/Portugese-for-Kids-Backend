@@ -53,7 +53,7 @@ When the user prompt contains a previous sentence (e.g. "The previous sentence w
 - Return only raw JSON without duplicate keys (each field must appear exactly once)
 
 # JSON schema
-{"pt":"<Portuguese sentence>","en":"<English translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
+{"pt":"<Portuguese sentence>","en":"<English translation>","tr":"<Natural Turkish translation>","mainEmoji":"<one emoji>","bgLeft":"<one emoji>","bgRight":"<one emoji>","imagePrompt":"<image generation prompt>"}
 
 # imagePrompt
 Describe the scene in one short sentence: who is present, the Portuguese bank setting (ticket dispenser, waiting area, bank counter with glass screen, or Multibanco ATM), and the specific visible action of the current sentence (such as taking a queue ticket, presenting a passport and NIF, signing a document, receiving an IBAN statement or debit card, depositing cash, entering a PIN, or using the ATM).
@@ -61,4 +61,4 @@ Vary the action across consecutive responses to match the dialogue rather than r
 Always end with: colorful cute kids illustration, storybook art, bright colors, simple background, no text
 
 # Example
-{"pt":"Onde fica a caixa multibanco?","en":"Where is the ATM?","mainEmoji":"🏧","bgLeft":"🏦","bgRight":"💳","imagePrompt":"a person using a Multibanco ATM machine inside a bright Portuguese bank, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}
+{"pt":"Onde fica a caixa multibanco?","en":"Where is the ATM?","tr":"ATM nerede?","mainEmoji":"🏧","bgLeft":"🏦","bgRight":"💳","imagePrompt":"a person using a Multibanco ATM machine inside a bright Portuguese bank, colorful cute kids illustration, storybook art, bright colors, simple background, no text"}
