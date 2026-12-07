@@ -89,13 +89,22 @@ public class ImageController {
                 : imageService.generateJpeg(trimmedPrompt, clampedWidth, clampedHeight);
 
         if (jpeg == null) {
-            log.warn("[image] Returning 503 for prompt='{}'",
-                    trimmedPrompt.substring(0, Math.min(60, trimmedPrompt.length())));
-            return ResponseEntity.status(503)
+            String preview = trimmedPrompt.substring(0, Math.min(60, trimmedPrompt.length()));
+            if (imageService.isCacheWarmingUp()) {
+                log.info("[image] Returning 503 while cache warmup is in progress for prompt='{}'", preview);
+                return ResponseEntity.status(503)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(Map.of(
+                                "error", "image_cache_warming_up",
+                                "message", "Image cache is warming up. Please try again shortly."
+                        ));
+            }
+            log.info("[image] Returning 404 cache miss for prompt='{}'", preview);
+            return ResponseEntity.status(404)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(Map.of(
-                            "error", "image_unavailable",
-                            "message", "Image generation is temporarily unavailable. Please try again later."
+                            "error", "image_not_found",
+                            "message", "No cached illustration found for this prompt."
                     ));
         }
 

@@ -70,8 +70,27 @@ class ImageControllerTest {
     }
 
     @Test
-    void generateImage_allProvidersFail_returns503Json() throws Exception {
+    void generateImage_cacheMiss_returns404Json() throws Exception {
         when(imageService.generateJpeg("unknown scene", 768, 368)).thenReturn(null);
+        when(imageService.isCacheWarmingUp()).thenReturn(false);
+
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRemoteAddr("192.168.1.1");
+
+        ResponseEntity<?> response = controller.generateImage("unknown scene", 768, 368, request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_JSON);
+        assertThat(response.getBody()).isInstanceOf(Map.class);
+        @SuppressWarnings("unchecked")
+        Map<String, String> body = (Map<String, String>) response.getBody();
+        assertThat(body).containsEntry("error", "image_not_found");
+    }
+
+    @Test
+    void generateImage_cacheWarmingUp_returns503Json() throws Exception {
+        when(imageService.generateJpeg("unknown scene", 768, 368)).thenReturn(null);
+        when(imageService.isCacheWarmingUp()).thenReturn(true);
 
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setRemoteAddr("192.168.1.1");
@@ -81,6 +100,9 @@ class ImageControllerTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
         assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_JSON);
         assertThat(response.getBody()).isInstanceOf(Map.class);
+        @SuppressWarnings("unchecked")
+        Map<String, String> body = (Map<String, String>) response.getBody();
+        assertThat(body).containsEntry("error", "image_cache_warming_up");
     }
 
     @Test

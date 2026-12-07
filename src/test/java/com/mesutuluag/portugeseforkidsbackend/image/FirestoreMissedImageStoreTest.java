@@ -95,7 +95,7 @@ class FirestoreMissedImageStoreTest {
                 "blocked domain prompt",
                 List.of("restaurant"),
                 List.of("restaurant", "bread"),
-                MissedImagePromptRecord.FallbackOutcome.POLLINATIONS_OK,
+                MissedImagePromptRecord.FallbackOutcome.CACHE_MISS_404,
                 768,
                 336,
                 "restaurant",
@@ -130,7 +130,7 @@ class FirestoreMissedImageStoreTest {
         assertThat(written.get("bestBlockedPrompt")).isEqualTo("blocked domain prompt");
         assertThat(written.get("detectedDomains")).isEqualTo(List.of("restaurant"));
         assertThat(written.get("normalizedTokens")).isEqualTo(List.of("restaurant", "bread"));
-        assertThat(written.get("fallbackOutcome")).isEqualTo("POLLINATIONS_OK");
+        assertThat(written.get("fallbackOutcome")).isEqualTo("CACHE_MISS_404");
         assertThat(written.get("context")).isEqualTo("restaurant");
         assertThat(written).doesNotContainKeys("uid", "email", "displayName", "ip");
     }

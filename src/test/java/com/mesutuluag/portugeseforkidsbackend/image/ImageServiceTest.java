@@ -33,9 +33,6 @@ class ImageServiceTest {
     private GeminiImageClient geminiImageClient;
 
     @Mock
-    private PollinationsImageClient pollinationsImageClient;
-
-    @Mock
     private MissedImagePromptStore missedImagePromptStore;
 
     private ImageService imageService;
@@ -45,7 +42,6 @@ class ImageServiceTest {
         imageService = new ImageService(
                 semanticImageCache,
                 geminiImageClient,
-                pollinationsImageClient,
                 Optional.of(missedImagePromptStore),
                 0.60f,
                 true
@@ -81,21 +77,18 @@ class ImageServiceTest {
         byte[] result = imageService.generateJpeg("classroom", 512, 512);
 
         assertThat(result).isSameAs(cachedImage);
-        verifyNoInteractions(geminiImageClient, pollinationsImageClient, missedImagePromptStore);
+        verifyNoInteractions(geminiImageClient, missedImagePromptStore);
     }
 
     @Test
-    void generateJpeg_geminiDisabled_skipsGeminiFallsThroughToPollinationsAndRecordsMiss() {
-        byte[] pollinationsImage = new byte[]{4, 5, 6};
+    void generateJpeg_geminiDisabled_cacheMiss_returnsNullAndRecords404Miss() {
         when(semanticImageCache.lookup("classroom scene")).thenReturn(readyMiss(0.41));
         when(geminiImageClient.isEnabled()).thenReturn(false);
-        when(pollinationsImageClient.generate("classroom scene", 768, 336)).thenReturn(pollinationsImage);
 
         byte[] result = imageService.generateJpeg("  classroom scene  ", 768, 336, "school");
 
-        assertThat(result).isSameAs(pollinationsImage);
+        assertThat(result).isNull();
         verify(geminiImageClient, never()).generate(anyString());
-        verify(pollinationsImageClient).generate("classroom scene", 768, 336);
 
         ArgumentCaptor<MissedImagePromptRecord> captor = ArgumentCaptor.forClass(MissedImagePromptRecord.class);
         verify(missedImagePromptStore).recordMissAsync(captor.capture());
@@ -107,25 +100,10 @@ class ImageServiceTest {
         assertThat(recorded.bestBlockedPrompt()).isEqualTo("blocked domain prompt");
         assertThat(recorded.detectedDomains()).containsExactly("school");
         assertThat(recorded.normalizedTokens()).containsExactly("school", "child");
-        assertThat(recorded.fallbackOutcome()).isEqualTo(MissedImagePromptRecord.FallbackOutcome.POLLINATIONS_OK);
+        assertThat(recorded.fallbackOutcome()).isEqualTo(MissedImagePromptRecord.FallbackOutcome.CACHE_MISS_404);
         assertThat(recorded.requestedWidth()).isEqualTo(768);
         assertThat(recorded.requestedHeight()).isEqualTo(336);
         assertThat(recorded.context()).isEqualTo("school");
-    }
-
-    @Test
-    void generateJpeg_allProvidersFail_returnsNullAndRecords503Miss() {
-        when(semanticImageCache.lookup("classroom")).thenReturn(readyMiss(0.22));
-        when(geminiImageClient.isEnabled()).thenReturn(false);
-        when(pollinationsImageClient.generate("classroom", 512, 512)).thenReturn(null);
-
-        byte[] result = imageService.generateJpeg("classroom", 512, 512);
-
-        assertThat(result).isNull();
-        ArgumentCaptor<MissedImagePromptRecord> captor = ArgumentCaptor.forClass(MissedImagePromptRecord.class);
-        verify(missedImagePromptStore).recordMissAsync(captor.capture());
-        assertThat(captor.getValue().fallbackOutcome())
-                .isEqualTo(MissedImagePromptRecord.FallbackOutcome.ALL_FAILED_503);
     }
 
     @Test
@@ -139,77 +117,79 @@ class ImageServiceTest {
 
         assertThat(result).isNotNull();
         verify(semanticImageCache).put(eq("classroom"), any(byte[].class));
-        verifyNoInteractions(pollinationsImageClient, missedImagePromptStore);
+        verifyNoInteractions(missedImagePromptStore);
     }
 
     @Test
-    void generateJpeg_geminiEnabled_returnsNull_fallsThroughToPollinationsAndRecordsMiss() {
-        byte[] pollinationsImage = new byte[]{10, 11, 12};
+    void generateJpeg_geminiEnabled_returnsNull_returnsNullAndRecordsGeminiFailedMiss() {
         when(semanticImageCache.lookup("classroom")).thenReturn(readyMiss(0.33));
         when(geminiImageClient.isEnabled()).thenReturn(true);
         when(geminiImageClient.generate("classroom")).thenReturn(null);
-        when(pollinationsImageClient.generate("classroom", 512, 512)).thenReturn(pollinationsImage);
 
         byte[] result = imageService.generateJpeg("classroom", 512, 512);
 
-        assertThat(result).isSameAs(pollinationsImage);
-        verify(pollinationsImageClient).generate("classroom", 512, 512);
-        verify(missedImagePromptStore).recordMissAsync(any(MissedImagePromptRecord.class));
+        assertThat(result).isNull();
+        ArgumentCaptor<MissedImagePromptRecord> captor = ArgumentCaptor.forClass(MissedImagePromptRecord.class);
+        verify(missedImagePromptStore).recordMissAsync(captor.capture());
+        assertThat(captor.getValue().fallbackOutcome())
+                .isEqualTo(MissedImagePromptRecord.FallbackOutcome.GEMINI_FAILED);
     }
 
     @Test
-    void generateJpeg_geminiEnabled_throwsException_fallsThroughToPollinationsAndRecordsMiss() {
-        byte[] pollinationsImage = new byte[]{13, 14, 15};
+    void generateJpeg_geminiEnabled_throwsException_returnsNullAndRecordsGeminiFailedMiss() {
         when(semanticImageCache.lookup("classroom")).thenReturn(readyMiss(0.33));
         when(geminiImageClient.isEnabled()).thenReturn(true);
         when(geminiImageClient.generate("classroom")).thenThrow(new RuntimeException("API error"));
-        when(pollinationsImageClient.generate("classroom", 512, 512)).thenReturn(pollinationsImage);
 
         byte[] result = imageService.generateJpeg("classroom", 512, 512);
 
-        assertThat(result).isSameAs(pollinationsImage);
-        verify(pollinationsImageClient).generate("classroom", 512, 512);
-        verify(missedImagePromptStore).recordMissAsync(any(MissedImagePromptRecord.class));
+        assertThat(result).isNull();
+        ArgumentCaptor<MissedImagePromptRecord> captor = ArgumentCaptor.forClass(MissedImagePromptRecord.class);
+        verify(missedImagePromptStore).recordMissAsync(captor.capture());
+        assertThat(captor.getValue().fallbackOutcome())
+                .isEqualTo(MissedImagePromptRecord.FallbackOutcome.GEMINI_FAILED);
     }
 
     @Test
     void generateJpeg_cacheWarmupNotComplete_doesNotRecordMiss() {
-        byte[] pollinationsImage = new byte[]{7, 8, 9};
         when(semanticImageCache.lookup("classroom")).thenReturn(
                 SemanticImageCache.LookupResult.miss(0.0, null, 0.0, null, List.of(), List.of(), false, 10));
         when(geminiImageClient.isEnabled()).thenReturn(false);
-        when(pollinationsImageClient.generate("classroom", 768, 336)).thenReturn(pollinationsImage);
 
         byte[] result = imageService.generateJpeg("classroom", 768, 336);
 
-        assertThat(result).isSameAs(pollinationsImage);
+        assertThat(result).isNull();
         verifyNoInteractions(missedImagePromptStore);
     }
 
     @Test
     void generateJpeg_cacheEmpty_doesNotRecordMissWhenRequireNonEmptyCacheEnabled() {
-        byte[] pollinationsImage = new byte[]{7, 8, 9};
         when(semanticImageCache.lookup("classroom")).thenReturn(
                 SemanticImageCache.LookupResult.miss(0.0, null, 0.0, null, List.of(), List.of(), true, 0));
         when(geminiImageClient.isEnabled()).thenReturn(false);
-        when(pollinationsImageClient.generate("classroom", 768, 336)).thenReturn(pollinationsImage);
 
         byte[] result = imageService.generateJpeg("classroom", 768, 336);
 
-        assertThat(result).isSameAs(pollinationsImage);
+        assertThat(result).isNull();
         verifyNoInteractions(missedImagePromptStore);
     }
 
     @Test
-    void generateJpeg_missStoreThrowsException_stillReturnsPollinationsImage() {
-        byte[] pollinationsImage = new byte[]{21, 22, 23};
+    void generateJpeg_missStoreThrowsException_returnsNullGracefully() {
         when(semanticImageCache.lookup("classroom")).thenReturn(readyMiss(0.40));
         when(geminiImageClient.isEnabled()).thenReturn(false);
-        when(pollinationsImageClient.generate("classroom", 768, 336)).thenReturn(pollinationsImage);
         doThrow(new RuntimeException("Firestore boom")).when(missedImagePromptStore).recordMissAsync(any());
 
         byte[] result = imageService.generateJpeg("classroom", 768, 336);
 
-        assertThat(result).isSameAs(pollinationsImage);
+        assertThat(result).isNull();
+    }
+
+    @Test
+    void isCacheWarmingUp_reflectsSemanticCacheWarmupState() {
+        when(semanticImageCache.isWarmupComplete()).thenReturn(false, true);
+
+        assertThat(imageService.isCacheWarmingUp()).isTrue();
+        assertThat(imageService.isCacheWarmingUp()).isFalse();
     }
 }

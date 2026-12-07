@@ -65,7 +65,7 @@ python3 Portugese-for-Kids-Backend/seed-images/simulate_cache.py --from-firestor
 ```
 - If `0` pending prompts exist, it prints `"No pending prompt entries found ... — nothing to simulate."` and exits `0` — stop immediately.
 - For manual `non-showing-pictures-prompts.md` dumps, run `python3 Portugese-for-Kids-Backend/seed-images/simulate_cache.py` (no flags).
-- Inspect `missCount`, `fallbackOutcome` (`ALL_FAILED_503` vs `POLLINATIONS_OK`), and `Domain-blocked candidate` to classify each miss as **Type A** or **Type B**.
+- Inspect `missCount`, `fallbackOutcome` (`CACHE_MISS_404` vs `GEMINI_FAILED`), and `Domain-blocked candidate` to classify each miss as **Type A** or **Type B**.
 
 *(If fixing Type A gaps interactively: edit `SemanticImageCache.java`, run `cd Portugese-for-Kids-Backend && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./mvnw test`, re-run `simulate_cache.py --input Portugese-for-Kids-Backend/seed-images/.missed-prompts-batch.json --emit-hit-hashes ...`, and mark resolved with `fetch_missed_prompts.py resolve --type TYPE_A_CACHE_RULE`.)*
 

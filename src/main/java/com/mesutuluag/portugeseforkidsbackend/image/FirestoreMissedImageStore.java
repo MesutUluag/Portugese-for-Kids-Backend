@@ -220,7 +220,7 @@ public class FirestoreMissedImageStore implements MissedImagePromptStore {
         fields.put("normalizedTokens", record.normalizedTokens() != null ? record.normalizedTokens() : List.of());
         fields.put("fallbackOutcome", record.fallbackOutcome() != null
                 ? record.fallbackOutcome().name()
-                : MissedImagePromptRecord.FallbackOutcome.ALL_FAILED_503.name());
+                : MissedImagePromptRecord.FallbackOutcome.CACHE_MISS_404.name());
         fields.put("requestedWidth", record.requestedWidth());
         fields.put("requestedHeight", record.requestedHeight());
 

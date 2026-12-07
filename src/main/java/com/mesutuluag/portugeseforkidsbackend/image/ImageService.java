@@ -20,17 +20,17 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
- * Orchestrates image generation across multiple providers with a semantic cache.
+ * Orchestrates image retrieval and generation with a semantic cache.
  *
  * <p>Resolution order:
  * <ol>
  *   <li>Semantic cache — returns a cached JPEG for a semantically similar prompt.</li>
- *   <li>Gemini (when enabled) — primary AI provider; result is JPEG-converted and cached.</li>
- *   <li>Pollinations — free fallback, not cached; genuine cache misses are persisted
- *       asynchronously via {@link MissedImagePromptStore} for offline seed generation.</li>
+ *   <li>Gemini (when enabled) — optional AI provider; result is JPEG-converted and cached.</li>
  * </ol>
  *
- * <p>Returns {@code null} only when all providers fail.
+ * <p>When no cached or generated image is available, genuine cache misses are persisted
+ * asynchronously via {@link MissedImagePromptStore} for offline seed generation and
+ * {@code null} is returned immediately.
  */
 @Service
 public class ImageService {
@@ -43,20 +43,17 @@ public class ImageService {
     private final boolean requireNonEmptyCache;
     private final SemanticImageCache semanticImageCache;
     private final GeminiImageClient geminiImageClient;
-    private final PollinationsImageClient pollinationsImageClient;
     private final Optional<MissedImagePromptStore> missedImagePromptStore;
 
     @Autowired
     public ImageService(
             SemanticImageCache semanticImageCache,
             GeminiImageClient geminiImageClient,
-            PollinationsImageClient pollinationsImageClient,
             Optional<MissedImagePromptStore> missedImagePromptStore,
             @Value("${image.jpeg.quality:0.60}") float jpegQuality,
             @Value("${image.missed-prompts.require-non-empty-cache:true}") boolean requireNonEmptyCache) {
         this.semanticImageCache      = semanticImageCache;
         this.geminiImageClient       = geminiImageClient;
-        this.pollinationsImageClient = pollinationsImageClient;
         this.missedImagePromptStore  = missedImagePromptStore != null ? missedImagePromptStore : Optional.empty();
         this.jpegQuality             = jpegQuality;
         this.requireNonEmptyCache    = requireNonEmptyCache;
@@ -65,16 +62,21 @@ public class ImageService {
     public ImageService(
             SemanticImageCache semanticImageCache,
             GeminiImageClient geminiImageClient,
-            PollinationsImageClient pollinationsImageClient,
             float jpegQuality) {
-        this(semanticImageCache, geminiImageClient, pollinationsImageClient, Optional.empty(), jpegQuality, true);
+        this(semanticImageCache, geminiImageClient, Optional.empty(), jpegQuality, true);
     }
 
     public ImageService(
             SemanticImageCache semanticImageCache,
-            GeminiImageClient geminiImageClient,
-            PollinationsImageClient pollinationsImageClient) {
-        this(semanticImageCache, geminiImageClient, pollinationsImageClient, Optional.empty(), DEFAULT_JPEG_QUALITY, true);
+            GeminiImageClient geminiImageClient) {
+        this(semanticImageCache, geminiImageClient, Optional.empty(), DEFAULT_JPEG_QUALITY, true);
+    }
+
+    /**
+     * Returns {@code true} while initial GCS semantic-cache warmup is still in progress.
+     */
+    public boolean isCacheWarmingUp() {
+        return !semanticImageCache.isWarmupComplete();
     }
 
     /**
@@ -83,7 +85,7 @@ public class ImageService {
      * @param prompt  image description
      * @param width   desired width in pixels
      * @param height  desired height in pixels
-     * @return JPEG bytes, or {@code null} if all providers failed
+     * @return JPEG bytes, or {@code null} on cache miss / unavailable image
      */
     public byte[] generateJpeg(String prompt, int width, int height) {
         return generateJpeg(prompt, width, height, null);
@@ -97,7 +99,7 @@ public class ImageService {
      * @param width   desired width in pixels
      * @param height  desired height in pixels
      * @param context optional story context (e.g. {@code school}, {@code restaurant})
-     * @return JPEG bytes, or {@code null} if all providers failed
+     * @return JPEG bytes, or {@code null} on cache miss / unavailable image
      */
     public byte[] generateJpeg(String prompt, int width, int height, String context) {
         String normalizedPrompt = prompt != null ? prompt.trim() : null;
@@ -109,7 +111,9 @@ public class ImageService {
         }
 
         // 2. Gemini (only when enabled) — cache result on success (not persisted as a miss)
+        boolean geminiAttempted = false;
         if (geminiImageClient.isEnabled()) {
+            geminiAttempted = true;
             try {
                 byte[] raw = geminiImageClient.generate(normalizedPrompt);
                 if (raw != null) {
@@ -122,23 +126,23 @@ public class ImageService {
             }
         }
 
-        // 3. Pollinations fallback
-        byte[] pollinations = pollinationsImageClient.generate(normalizedPrompt, width, height);
-
-        // 4. Persist genuine cache miss asynchronously for offline seed generation
-        MissedImagePromptRecord.FallbackOutcome outcome = pollinations != null
-                ? MissedImagePromptRecord.FallbackOutcome.POLLINATIONS_OK
-                : MissedImagePromptRecord.FallbackOutcome.ALL_FAILED_503;
+        // 3. Persist genuine cache miss asynchronously for offline seed generation
+        MissedImagePromptRecord.FallbackOutcome outcome = geminiAttempted
+                ? MissedImagePromptRecord.FallbackOutcome.GEMINI_FAILED
+                : MissedImagePromptRecord.FallbackOutcome.CACHE_MISS_404;
         recordCacheMissIfEligible(normalizedPrompt, lookup, outcome, width, height, context);
 
-        if (pollinations != null) {
-            return pollinations;
+        String preview = normalizedPrompt != null
+                ? normalizedPrompt.substring(0, Math.min(60, normalizedPrompt.length()))
+                : "null";
+        String scoreStr = lookup != null ? String.format("%.3f", lookup.bestScore()) : "n/a";
+        if (geminiAttempted) {
+            log.warn("[image-service] Cache miss and Gemini failed for prompt='{}' (bestScore={})",
+                    preview, scoreStr);
+        } else {
+            log.info("[image-service] Cache miss for prompt='{}' (bestScore={})",
+                    preview, scoreStr);
         }
-
-        log.error("[image-service] All providers failed for prompt='{}'",
-                normalizedPrompt != null
-                        ? normalizedPrompt.substring(0, Math.min(60, normalizedPrompt.length()))
-                        : "null");
         return null;
     }
 

@@ -33,9 +33,8 @@ src/main/java/com/mesutuluag/portugeseforkidsbackend/
 │   └── StoryPage.java                    # JSON record (pt, en, mainEmoji, bgLeft, bgRight, imagePrompt)
 ├── image/
 │   ├── ImageController.java              # GET /api/image — validation, prompt trimming, optional context
-│   ├── ImageService.java                 # Provider chain: cache → Gemini → Pollinations + async miss persistence
+│   ├── ImageService.java                 # Provider chain: cache → optional Gemini + async miss persistence
 │   ├── GeminiImageClient.java            # Gemini GenAI image provider (with spend-cap cooldown)
-│   ├── PollinationsImageClient.java      # Pollinations fallback (no auth)
 │   ├── SemanticImageCache.java           # In-memory LRU + TF-IDF cosine similarity + lookup diagnostics
 │   ├── GcsImageStore.java                # GCS persistence (optional, conditional bean)
 │   ├── MissedImagePromptRecord.java      # Immutable cache-miss event record (zero PII)
@@ -76,10 +75,9 @@ src/test/
 ├── story/StoryControllerTest.java        # Unit (Mockito, no network, story rate limiting)
 ├── story/StoryServiceTest.java           # Unit (Mockito, prompt assembly, validation, JSON parsing)
 ├── story/StoryEvaluatorTest.java         # @Tag("ai-eval") — needs live GCP credentials
-├── image/ImageControllerTest.java        # Unit (validation, clamping, 200/503)
-├── image/ImageServiceTest.java           # Unit (provider fallback chain)
+├── image/ImageControllerTest.java        # Unit (validation, clamping, 200/404/503)
+├── image/ImageServiceTest.java           # Unit (cache, optional Gemini & miss persistence)
 ├── image/GeminiImageClientTest.java      # Unit (toggle & cooldown)
-├── image/PollinationsImageClientTest.java # Unit (mocked HttpClient)
 ├── image/SemanticImageCacheTest.java     # Unit (no network, lookup diagnostics & warmup tracking)
 ├── image/FirestoreMissedImageStoreTest.java # Unit (mocked Firestore transactions, dedup & reopen cooldown)
 └── user/
@@ -125,7 +123,7 @@ The raw string from the chat client is passed through two cleanup steps before J
 A lenient `ObjectMapper` (duplicate-key last-value-wins, unknown fields ignored) is then used to parse the JSON into `StoryPage`.
 
 ### Image provider chain (ImageService)
-Resolution order: **semantic cache → Gemini (when enabled via `gemini.image.enabled`) → Pollinations → null (503)**. Gemini image generation is disabled by default (`gemini.image.enabled=false`) to prevent costs and is parametric via `GEMINI_IMAGE_ENABLED` (set to `true` to enable). When `GeminiImageClient` encounters a spend-cap breach, `RESOURCE_EXHAUSTED`, or HTTP 429 quota error, it enters a configurable cooldown (`gemini.image.cooldown-minutes=15`) during which `isEnabled()` returns `false` and requests fall through directly to Pollinations (`PollinationsImageClient` with configurable connect/request timeouts). Only Gemini results are JPEG-compressed and cached. Pollinations results are returned as-is and not cached.
+Resolution order: **semantic cache → Gemini (when enabled via `gemini.image.enabled`) → null (404 on cache miss, or 503 while initial GCS cache warmup is still running)**. Gemini image generation is disabled by default (`gemini.image.enabled=false`) to prevent costs and is parametric via `GEMINI_IMAGE_ENABLED` (set to `true` to enable). When `GeminiImageClient` encounters a spend-cap breach, `RESOURCE_EXHAUSTED`, or HTTP 429 quota error, it enters a configurable cooldown (`gemini.image.cooldown-minutes=15`) during which `isEnabled()` returns `false`. Only Gemini results are JPEG-compressed and cached. Genuine cache misses are recorded asynchronously to Firestore (`missed_image_prompts`) for offline seeding and return `404` immediately so frontends display their themed emoji scene without retrying.
 
 ### Semantic cache (SemanticImageCache) & Missed Prompt Persistence (FirestoreMissedImageStore)
 TF-IDF cosine similarity with a threshold of **0.55** (`image.cache.similarity-threshold`) and an incremental $O(1)$ document-frequency (`docFreq`) index. Backed by an access-ordered `LinkedHashMap` with LRU eviction (`MAX_ENTRIES = 1000`, `image.cache.max-entries`). A `synchronized` lock guards map mutations and lookups while pure tokenisation/TF calculation runs outside the lock. When `image.cache.gcs.enabled=true`, `GcsImageStore` is injected as an `Optional<GcsImageStore>` and warmed up asynchronously at startup (`image.cache.gcs.async-warmup=true`, capped at `MAX_ENTRIES` with `image.cache.gcs.max-concurrent-reads=32`); `GcsCacheRefreshConfig` also polls GCS incrementally every 4 hours (`image.cache.gcs.refresh-interval-ms=14400000`) via `GcsImageStore.loadNewEntries`, downloading only newly uploaded SHA-256 hashes so warm Cloud Run instances pick up new seed images without restarts. Writes are fire-and-forget on a virtual-thread executor (shut down via `@PreDestroy`), storing the prompt in `BlobInfo` custom metadata on `image.jpg`. `GcsImageStore` is a conditional bean — absent when the property is not `true`.
@@ -160,7 +158,7 @@ Behind Cloud Run reverse proxies (GFE), `server.forward-headers-strategy=native`
 | **Spring beans** | Controllers and Services are Spring-managed (`@RestController`, `@Service`). Image clients are `@Component`. Inject via constructor — no field injection. When a bean has multiple constructors, annotate the Spring-injected constructor with `@Autowired`. |
 | **Configuration** | All tunable values must be bound via `@Value` or `application.properties`. No magic literals inside business logic. |
 | **Logging** | Use SLF4J (`LoggerFactory.getLogger`). Log at `WARN` for non-fatal provider failures and `ERROR` only for total failures. Never log secrets or full request bodies. |
-| **Error handling** | `GlobalExceptionHandler` maps `DailyLimitExceededException` to `429` (with `Retry-After` header), `IllegalArgumentException` to `400`, and `StoryGenerationException` to `502`. Image provider failures return `503` with a JSON body. |
+| **Error handling** | `GlobalExceptionHandler` maps `DailyLimitExceededException` to `429` (with `Retry-After` header), `IllegalArgumentException` to `400`, and `StoryGenerationException` to `502`. Image cache misses return `404` (`image_not_found`) and cold-start warmup returns `503` (`image_cache_warming_up`), both with a JSON body. |
 | **CORS** | Centralised in `CorsConfig` (`cors.allowed-origins`). Do not add duplicate `@CrossOrigin` annotations on controllers. |
 | **Tests** | Unit tests must not make network calls. AI evaluator tests must be tagged `@Tag("ai-eval")`. New image cache behaviour goes in `SemanticImageCacheTest`. |
 

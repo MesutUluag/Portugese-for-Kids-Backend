@@ -23,7 +23,7 @@ public record MissedImagePromptRecord(
         long observedAt
 ) {
     public enum FallbackOutcome {
-        POLLINATIONS_OK,
-        ALL_FAILED_503
+        CACHE_MISS_404,
+        GEMINI_FAILED
     }
 }
