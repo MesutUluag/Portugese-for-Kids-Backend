@@ -89,7 +89,7 @@ src/test/
 ├── gcs-image-seeding/
 │   └── SKILL.md                              # Skill for validating, processing & uploading story images to GCS
 └── missing-cache-prompt-analysis/
-    └── SKILL.md                              # Skill for analyzing cache misses, tuning SemanticImageCache, and seeding
+    └── SKILL.md                              # Skill for fetching cache misses, generating illustrations, and loading to GCS
 
 seed-images/
 ├── incoming/                                 # Drop incoming raw files here (.png, .jpg, .webp, .txt)
@@ -186,12 +186,12 @@ Behind Cloud Run reverse proxies (GFE), `server.forward-headers-strategy=native`
 
 When working on illustration caching, prompt matching, or GCS seeding, refer to the dedicated skills under `.agents/skills/`:
 
-- **Missing Cache Prompt Analysis ([`.agents/skills/missing-cache-prompt-analysis/SKILL.md`](.agents/skills/missing-cache-prompt-analysis/SKILL.md)):** Use when story prompts miss the cache. Guides running `simulate_cache.py`, fixing vocabulary or domain logic in `SemanticImageCache.java` (Type A), or generating missing seed illustrations via the `image-generator` subagent (Type B).
+- **Missing Cache Prompt Analysis ([`.agents/skills/missing-cache-prompt-analysis/SKILL.md`](.agents/skills/missing-cache-prompt-analysis/SKILL.md)):** Use when story prompts miss the cache. Guides fetching pending Firestore misses, checking coverage with `simulate_cache.py`, generating missing seed illustrations via the `image-generator` subagent using exact verbatim frontend prompts, and loading them to GCS + resolving Firestore entries (no Java code changes).
 - **GCS Image Seeding ([`.agents/skills/gcs-image-seeding/SKILL.md`](.agents/skills/gcs-image-seeding/SKILL.md)):** Use for formatting, resizing (`768x336` 60% JPEG via `process_images.py`), auditing coverage (`audit_cache.py`), and syncing processed illustrations to `gs://portugese-kids-image-cache/` (`upload_to_gcs.py`).
 
 > [!IMPORTANT]
 > - **Always use Antigravity's built-in `image-generator` subagent tool** (`invoke_subagent`, `TypeName: "image-generator"`) with the exact verbatim frontend `imagePrompt` — **NEVER call the Gemini Image Creation API** (`GEMINI_API_KEY` / `gemini-api` CLI) and **NEVER use Pollinations** to generate seed images.
-> - **Never upload to GCS** without explicit user confirmation.
+> - **Never upload to GCS** without explicit user confirmation in interactive runs *(exception: pre-authorized unattended **Scheduled Mode B** runs of `missed-image-cache-sync`, capped at 5 visually verified zero-text illustrations per run)*.
 > - **Never commit `non-showing-pictures-prompts.md` or `.missed-prompts-batch.json`** to Git.
 
 ---

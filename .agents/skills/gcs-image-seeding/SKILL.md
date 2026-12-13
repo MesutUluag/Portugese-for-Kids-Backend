@@ -6,7 +6,7 @@ description: >-
   (`gs://portugese-kids-image-cache/image-cache/`).
 license: Apache-2.0
 metadata:
-  version: 2.2.0
+  version: 2.3.0
 ---
 
 # GCS Image Seeding Skill
@@ -17,7 +17,7 @@ Use this skill whenever you need to add, inspect, format, or upload story illust
 > **Need to analyze missing cache prompts or fetch live cache misses from Firestore?**
 > If you are pulling `PENDING` misses from Firestore (`missed_image_prompts`) or diagnosing why prompts in `non-showing-pictures-prompts.md` failed to hit cached images, use the companion skill:
 > **[`missing-cache-prompt-analysis`](file:///Users/mesutuluag/Documents/codingProjects/practice-portuguese/Portugese-for-Kids-Backend/.agents/skills/missing-cache-prompt-analysis/SKILL.md)**.
-> It fetches pending Firestore misses, separates `SemanticImageCache.java` gaps (Type A) from true visual gaps (Type B), generates new images using the exact verbatim frontend `imagePrompt`, uploads to GCS, and marks Firestore entries `RESOLVED`.
+> It fetches pending Firestore misses, checks live cache coverage, generates missing illustrations using the exact verbatim frontend `imagePrompt` (no Java code changes), uploads to GCS, and marks Firestore entries `RESOLVED`.
 
 ---
 
@@ -34,13 +34,13 @@ python3 Portugese-for-Kids-Backend/seed-images/process_images.py \
 ```
 *(Batch fallback: drop `M-XXX.jpg` + `M-XXX.txt` into `seed-images/incoming/` and run `python3 Portugese-for-Kids-Backend/seed-images/process_images.py`.)*
 
-### Step 3: Upload to GCS & Close Firestore Loop (Requires Explicit User Approval)
-Preview first with `--dry-run`:
+### Step 3: Upload to GCS & Close Firestore Loop (Interactive Confirmation / Automated in Scheduled Mode B)
+Preview first with `--dry-run` (interactive runs):
 ```bash
 python3 Portugese-for-Kids-Backend/seed-images/upload_to_gcs.py --sha <h1,h2> --resolve-firestore --dry-run
 ```
 
-Once explicitly confirmed by the user, upload `image.jpg` (with `custom-metadata=prompt=...`) and mark the hashes `RESOLVED` (14-day TTL) in Firestore in one command (`BypassSandbox: true` for `gcloud` credentials):
+Once confirmed by the user (or automatically in pre-authorized **Scheduled Mode B** runs of `missed-image-cache-sync`), upload `image.jpg` (with `custom-metadata=prompt=...`) and mark the hashes `RESOLVED` (14-day TTL) in Firestore in one command (`BypassSandbox: true` for `gcloud` credentials):
 ```bash
 python3 Portugese-for-Kids-Backend/seed-images/upload_to_gcs.py --sha <h1,h2> --resolve-firestore
 ```
@@ -70,7 +70,7 @@ All cached images must conform strictly to the backend expectations in [`GcsImag
 ├── gcs-image-seeding/
 │   └── SKILL.md                  # This skill definition
 └── missing-cache-prompt-analysis/
-    └── SKILL.md                  # Gap analysis, SemanticImageCache fix, and seeding workflow
+    └── SKILL.md                  # Missed prompt fetch, image generation, and GCS loading workflow
 
 Portugese-for-Kids-Backend/
 └── seed-images/
@@ -93,8 +93,8 @@ Portugese-for-Kids-Backend/
 ## 4. Safety & Authorization Guardrails
 
 > [!CAUTION]
-> 1. **NEVER PUSH TO GCS WITHOUT EXPLICIT USER CONFIRMATION.**
->    Always display the list or manifest of staged files and verify `gcloud` authentication before initiating any upload to `gs://portugese-kids-image-cache/`.
+> 1. **NEVER PUSH TO GCS WITHOUT EXPLICIT USER CONFIRMATION IN INTERACTIVE RUNS.**
+>    In interactive runs, always display the list or manifest of staged files and verify `gcloud` authentication before initiating any upload to `gs://portugese-kids-image-cache/`. *(Exception: pre-authorized unattended **Scheduled Mode B** runs of `missed-image-cache-sync`, capped at 5 visually verified zero-text illustrations per run.)*
 > 2. **ALWAYS USE ANTIGRAVITY'S BUILT-IN `image-generator` SUBAGENT TOOL (`invoke_subagent`, `TypeName: "image-generator"`).**
 >    **NEVER call the Gemini Image Creation API (`GEMINI_API_KEY`, `gemini-api` CLI, or `google-genai` SDK) and NEVER use Pollinations** to generate seed images. Always pass the **exact verbatim frontend `imagePrompt`** for Firestore-sourced misses.
 > 3. **NEVER COMMIT `non-showing-pictures-prompts.md` OR `.missed-prompts-batch.json` TO GIT.**
