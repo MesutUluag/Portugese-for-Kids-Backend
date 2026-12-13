@@ -1246,5 +1246,261 @@
     "prompt": "a child in a Portuguese road with traffic, There is a speed camera there mind the speed, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
     "destination_blob_image": "image-cache/29ccb150e81777e31d9d6199ff8473944f90346b138ea4f81514c34e278f818f/image.jpg",
     "destination_blob_prompt": "image-cache/29ccb150e81777e31d9d6199ff8473944f90346b138ea4f81514c34e278f818f/prompt.txt"
+  },
+  {
+    "id": "M-157",
+    "filename": "m_157_1796556451533.jpg",
+    "sha256": "997ad965fb1e7aecefaf4009283f4e316aee3009bf54645ba99a422deb698252",
+    "prompt": "a child in a sunny Portuguese restaurant, To start I would like a soup please, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/997ad965fb1e7aecefaf4009283f4e316aee3009bf54645ba99a422deb698252/image.jpg",
+    "destination_blob_prompt": "image-cache/997ad965fb1e7aecefaf4009283f4e316aee3009bf54645ba99a422deb698252/prompt.txt"
+  },
+  {
+    "id": "M-158",
+    "filename": "m_158_1796556453403.jpg",
+    "sha256": "2a6631e65b4846174be27c8e9b3c999cf4409d2b3dd8a80bbd5d5814a7bd5eff",
+    "prompt": "a child in a Portuguese government service office, I need an interpreter if possible, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/2a6631e65b4846174be27c8e9b3c999cf4409d2b3dd8a80bbd5d5814a7bd5eff/image.jpg",
+    "destination_blob_prompt": "image-cache/2a6631e65b4846174be27c8e9b3c999cf4409d2b3dd8a80bbd5d5814a7bd5eff/prompt.txt"
+  },
+  {
+    "id": "M-159",
+    "filename": "m_159_1796556451822.jpg",
+    "sha256": "2224972fd6baf79def393ab52b1e903beab9a962b05542d1a307320c9d29ece7",
+    "prompt": "an immigration officer at a desk looking at a queue management screen in a waiting room, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/2224972fd6baf79def393ab52b1e903beab9a962b05542d1a307320c9d29ece7/image.jpg",
+    "destination_blob_prompt": "image-cache/2224972fd6baf79def393ab52b1e903beab9a962b05542d1a307320c9d29ece7/prompt.txt"
+  },
+  {
+    "id": "M-160",
+    "filename": "M-160_16x7.png",
+    "sha256": "beb5bca80fa94a718b90d5498cbc3232f3a0e4be7d73dcc07fb820f39867109b",
+    "prompt": "a child in a sunny Portuguese caf\u00e9, The coffee is very good thank you, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/beb5bca80fa94a718b90d5498cbc3232f3a0e4be7d73dcc07fb820f39867109b/image.jpg",
+    "destination_blob_prompt": "image-cache/beb5bca80fa94a718b90d5498cbc3232f3a0e4be7d73dcc07fb820f39867109b/prompt.txt"
+  },
+  {
+    "id": "M-161",
+    "filename": "M-161_16x7.png",
+    "sha256": "6cfda06ef99f3ca2c61e14976d6088b2829f73109326d80e8f8be1d117c539c0",
+    "prompt": "a child in a bright Portuguese bank, I would like to withdraw money please, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/6cfda06ef99f3ca2c61e14976d6088b2829f73109326d80e8f8be1d117c539c0/image.jpg",
+    "destination_blob_prompt": "image-cache/6cfda06ef99f3ca2c61e14976d6088b2829f73109326d80e8f8be1d117c539c0/prompt.txt"
+  },
+  {
+    "id": "M-162",
+    "filename": "M-162_16x7.png",
+    "sha256": "55a8842f969cb6b40909701261ca5ca6333266d1939fb229d9934e48b431f704",
+    "prompt": "a young patient sitting quietly on a chair while a nurse checks blood pressure, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/55a8842f969cb6b40909701261ca5ca6333266d1939fb229d9934e48b431f704/image.jpg",
+    "destination_blob_prompt": "image-cache/55a8842f969cb6b40909701261ca5ca6333266d1939fb229d9934e48b431f704/prompt.txt"
+  },
+  {
+    "id": "M-163",
+    "filename": "M-163_16x7.png",
+    "sha256": "5f281e9bef8211992ae9b1bb3797cdf20c192daaa02cd65e1c94816be4c43f6b",
+    "prompt": "a customer pointing at a display case full of pastries in a Portuguese caf\u00e9, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/5f281e9bef8211992ae9b1bb3797cdf20c192daaa02cd65e1c94816be4c43f6b/image.jpg",
+    "destination_blob_prompt": "image-cache/5f281e9bef8211992ae9b1bb3797cdf20c192daaa02cd65e1c94816be4c43f6b/prompt.txt"
+  },
+  {
+    "id": "M-164",
+    "filename": "M-164_16x7.png",
+    "sha256": "955fe7c96eb3c34b754ad55ab0fb236c121e69b1ac04e02f6843cba88e769f6e",
+    "prompt": "an immigration officer speaking to a parent at a counter, explaining a document submission process, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/955fe7c96eb3c34b754ad55ab0fb236c121e69b1ac04e02f6843cba88e769f6e/image.jpg",
+    "destination_blob_prompt": "image-cache/955fe7c96eb3c34b754ad55ab0fb236c121e69b1ac04e02f6843cba88e769f6e/prompt.txt"
+  },
+  {
+    "id": "M-165",
+    "filename": "M-165_16x7.jpg",
+    "sha256": "31a97a25ba6e1247d74e38eba879a0e0a1063db93d2aeca67c9ac373ef47e306",
+    "prompt": "a parent standing at an immigration office counter looking concerned while asking the officer about a missing document, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/31a97a25ba6e1247d74e38eba879a0e0a1063db93d2aeca67c9ac373ef47e306/image.jpg",
+    "destination_blob_prompt": "image-cache/31a97a25ba6e1247d74e38eba879a0e0a1063db93d2aeca67c9ac373ef47e306/prompt.txt"
+  },
+  {
+    "id": "M-166",
+    "filename": "m_166_1796806963173.jpg",
+    "sha256": "8c51bd2f0a6e8701273cc43f25287431f9017712268da5d489602c6795ee1a83",
+    "prompt": "a security guard gesturing towards a row of chairs in a waiting area while a parent walks to sit down, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/8c51bd2f0a6e8701273cc43f25287431f9017712268da5d489602c6795ee1a83/image.jpg",
+    "destination_blob_prompt": "image-cache/8c51bd2f0a6e8701273cc43f25287431f9017712268da5d489602c6795ee1a83/prompt.txt"
+  },
+  {
+    "id": "M-167",
+    "filename": "m_167_1796806968422.jpg",
+    "sha256": "df93f88767467dd1ff7efdc1bfcca8e7800f9eefa300cb88ccca8c8d57a59e38",
+    "prompt": "a security guard at the AIMA entrance asking a parent for their passport to verify their appointment, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/df93f88767467dd1ff7efdc1bfcca8e7800f9eefa300cb88ccca8c8d57a59e38/image.jpg",
+    "destination_blob_prompt": "image-cache/df93f88767467dd1ff7efdc1bfcca8e7800f9eefa300cb88ccca8c8d57a59e38/prompt.txt"
+  },
+  {
+    "id": "M-168",
+    "filename": "m_168_1796806965029.jpg",
+    "sha256": "4fd9c37272d3218345d78deca9f0bb3bba02e82570ca8eefb2ee8171ed2a1988",
+    "prompt": "a parent sitting at a home desk looking at a laptop screen and holding a passport to register on a government portal, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/4fd9c37272d3218345d78deca9f0bb3bba02e82570ca8eefb2ee8171ed2a1988/image.jpg",
+    "destination_blob_prompt": "image-cache/4fd9c37272d3218345d78deca9f0bb3bba02e82570ca8eefb2ee8171ed2a1988/prompt.txt"
+  },
+  {
+    "id": "M-169",
+    "filename": "m_169_1796806965843.jpg",
+    "sha256": "8d7755ac7365e2a31589e7b889a4ec1b590193d6420478ebdf5a7791dfa35700",
+    "prompt": "a parent looking at a computer screen showing the AIMA website portal to find a form, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/8d7755ac7365e2a31589e7b889a4ec1b590193d6420478ebdf5a7791dfa35700/image.jpg",
+    "destination_blob_prompt": "image-cache/8d7755ac7365e2a31589e7b889a4ec1b590193d6420478ebdf5a7791dfa35700/prompt.txt"
+  },
+  {
+    "id": "M-170",
+    "filename": "m_170_1796806961446.jpg",
+    "sha256": "fe3b64ae7145140773dcd701ea9062765b1ee8288b946c20307a84f448ed6197",
+    "prompt": "an officer at an AIMA desk pointing to a computer screen showing the online portal to a parent, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/fe3b64ae7145140773dcd701ea9062765b1ee8288b946c20307a84f448ed6197/image.jpg",
+    "destination_blob_prompt": "image-cache/fe3b64ae7145140773dcd701ea9062765b1ee8288b946c20307a84f448ed6197/prompt.txt"
+  },
+  {
+    "id": "M-171",
+    "filename": "M-171.jpg",
+    "sha256": "64ab0fa27a9e48d3cab4c26f93a2b34d7077ac3d168dad60a1c9d1ec7ffa7c7a",
+    "prompt": "a parent at an AIMA service counter asking an officer about how to request a replacement residence card, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/64ab0fa27a9e48d3cab4c26f93a2b34d7077ac3d168dad60a1c9d1ec7ffa7c7a/image.jpg",
+    "destination_blob_prompt": "image-cache/64ab0fa27a9e48d3cab4c26f93a2b34d7077ac3d168dad60a1c9d1ec7ffa7c7a/prompt.txt"
+  },
+  {
+    "id": "M-172",
+    "filename": "M-172.jpg",
+    "sha256": "62dcffdebf328e4ed6126fd2f1b5652f86cf290543aaa56190801d3f28536657",
+    "prompt": "an AIMA officer at a service counter smiling and offering further assistance to a parent, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/62dcffdebf328e4ed6126fd2f1b5652f86cf290543aaa56190801d3f28536657/image.jpg",
+    "destination_blob_prompt": "image-cache/62dcffdebf328e4ed6126fd2f1b5652f86cf290543aaa56190801d3f28536657/prompt.txt"
+  },
+  {
+    "id": "M-173",
+    "filename": "M-173.jpg",
+    "sha256": "e32f31d3772a10fba2ccd40265b24382caebf4a55eee37d218a38b2fbdb81d1a",
+    "prompt": "a waiter holding a payment terminal over a wooden table for a customer, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/e32f31d3772a10fba2ccd40265b24382caebf4a55eee37d218a38b2fbdb81d1a/image.jpg",
+    "destination_blob_prompt": "image-cache/e32f31d3772a10fba2ccd40265b24382caebf4a55eee37d218a38b2fbdb81d1a/prompt.txt"
+  },
+  {
+    "id": "M-174",
+    "filename": "M-174.jpg",
+    "sha256": "727ff4d198bca075e9750b23c0ba090f776e8d778ddfe3a838235c071eb7d292",
+    "prompt": "a friendly waiter nodding and walking away to fetch bread and olives, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/727ff4d198bca075e9750b23c0ba090f776e8d778ddfe3a838235c071eb7d292/image.jpg",
+    "destination_blob_prompt": "image-cache/727ff4d198bca075e9750b23c0ba090f776e8d778ddfe3a838235c071eb7d292/prompt.txt"
+  },
+  {
+    "id": "M-175",
+    "filename": "M-175.jpg",
+    "sha256": "a424bc393398308f05319cb1523331e2c92f23cb6955fe24fb1b98d1bc3ceb12",
+    "prompt": "an adult at an immigration office counter holding a pen and pointing to a document to ask where to sign, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/a424bc393398308f05319cb1523331e2c92f23cb6955fe24fb1b98d1bc3ceb12/image.jpg",
+    "destination_blob_prompt": "image-cache/a424bc393398308f05319cb1523331e2c92f23cb6955fe24fb1b98d1bc3ceb12/prompt.txt"
+  },
+  {
+    "id": "M-176",
+    "filename": "m_176_1796987361286.jpg",
+    "sha256": "841730a1d232d21e62aea5191b4137b7f0abfaf792db684b891e227a2b2d9bb8",
+    "prompt": "a security guard at the entrance of an AIMA building looking at a passport and checking a printed list on a clipboard, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/841730a1d232d21e62aea5191b4137b7f0abfaf792db684b891e227a2b2d9bb8/image.jpg",
+    "destination_blob_prompt": "image-cache/841730a1d232d21e62aea5191b4137b7f0abfaf792db684b891e227a2b2d9bb8/prompt.txt"
+  },
+  {
+    "id": "M-177",
+    "filename": "parent_immigration_residence_card_timeline_1796993410513.jpg",
+    "sha256": "d10084c16ea9e7315143d902259a848760e3f4599890d17df939ceff5a92135e",
+    "prompt": "a parent standing at a counter asking an immigration officer about the delivery timeline for their residence card, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/d10084c16ea9e7315143d902259a848760e3f4599890d17df939ceff5a92135e/image.jpg",
+    "destination_blob_prompt": "image-cache/d10084c16ea9e7315143d902259a848760e3f4599890d17df939ceff5a92135e/prompt.txt"
+  },
+  {
+    "id": "M-178",
+    "filename": "m_178_1796987349751.jpg",
+    "sha256": "7b65fa8dbaed2c5a80bfed591145d67c5d57a0d64c701d498982e1d3373246f7",
+    "prompt": "a parent sitting at a computer at home typing their passport number into the AIMA portal website, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/7b65fa8dbaed2c5a80bfed591145d67c5d57a0d64c701d498982e1d3373246f7/image.jpg",
+    "destination_blob_prompt": "image-cache/7b65fa8dbaed2c5a80bfed591145d67c5d57a0d64c701d498982e1d3373246f7/prompt.txt"
+  },
+  {
+    "id": "M-179",
+    "filename": "aima_office_greeting_1796989725076.jpg",
+    "sha256": "b35164f93208710a1a86d0a1f666e587af47a784ae6f7298132b23ed0f6e676c",
+    "prompt": "a parent standing at an AIMA office counter greeting an officer and showing their appointment confirmation, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/b35164f93208710a1a86d0a1f666e587af47a784ae6f7298132b23ed0f6e676c/image.jpg",
+    "destination_blob_prompt": "image-cache/b35164f93208710a1a86d0a1f666e587af47a784ae6f7298132b23ed0f6e676c/prompt.txt"
+  },
+  {
+    "id": "M-180",
+    "filename": "aima_office_hall_asking_where_to_wait_1796995601078.jpg",
+    "sha256": "2655f95878186dcb22c24a5b5cf96c876d103267af8804fef8faf8cf9a21653e",
+    "prompt": "a parent walking into an AIMA office hall and asking a staff member where to wait, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/2655f95878186dcb22c24a5b5cf96c876d103267af8804fef8faf8cf9a21653e/image.jpg",
+    "destination_blob_prompt": "image-cache/2655f95878186dcb22c24a5b5cf96c876d103267af8804fef8faf8cf9a21653e/prompt.txt"
+  },
+  {
+    "id": "M-182",
+    "filename": "aima_office_banner_1797019792437.jpg",
+    "sha256": "f3ca3fa27005c922e512c6c09d80357a7f7372a894de137de0523851f4fc78a3",
+    "prompt": "a parent at an AIMA office counter smiling and thanking the officer after receiving information about their residence card, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/f3ca3fa27005c922e512c6c09d80357a7f7372a894de137de0523851f4fc78a3/image.jpg",
+    "destination_blob_prompt": "image-cache/f3ca3fa27005c922e512c6c09d80357a7f7372a894de137de0523851f4fc78a3/prompt.txt"
+  },
+  {
+    "id": "M-181",
+    "filename": "pharmacy_plasters_payment_banner_1797019795322.jpg",
+    "sha256": "58cb98265010e7cb63224a78a26567a9097c75ca37fc4a459333e510f12ea916",
+    "prompt": "a pharmacist at a counter processing a payment for a small box of plasters, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/58cb98265010e7cb63224a78a26567a9097c75ca37fc4a459333e510f12ea916/image.jpg",
+    "destination_blob_prompt": "image-cache/58cb98265010e7cb63224a78a26567a9097c75ca37fc4a459333e510f12ea916/prompt.txt"
+  },
+  {
+    "id": "M-183",
+    "filename": "loja_do_cidadao_waiting_parent_banner_v3_1797066156941.jpg",
+    "sha256": "d3a0f75228500384b10f73896279c4527721b5e9811d607add8e0acfb4243650",
+    "prompt": "a parent sitting on a waiting chair in a Loja do Cidad\u00e3o hall, looking calm and patient, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/d3a0f75228500384b10f73896279c4527721b5e9811d607add8e0acfb4243650/image.jpg",
+    "destination_blob_prompt": "image-cache/d3a0f75228500384b10f73896279c4527721b5e9811d607add8e0acfb4243650/prompt.txt"
+  },
+  {
+    "id": "M-184",
+    "filename": "public_service_hall_parent_banner_1797066101237.jpg",
+    "sha256": "44f9d1593de756e1e45701119720b61c6610ef7fbc26f7bfe47b6258462334dc",
+    "prompt": "a parent sitting on a waiting chair inside a public service hall, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/44f9d1593de756e1e45701119720b61c6610ef7fbc26f7bfe47b6258462334dc/image.jpg",
+    "destination_blob_prompt": "image-cache/44f9d1593de756e1e45701119720b61c6610ef7fbc26f7bfe47b6258462334dc/prompt.txt"
+  },
+  {
+    "id": "M-185",
+    "filename": "aima_waiting_chairs_banner_1797066395126.jpg",
+    "sha256": "21956769f85a429fb2fbb77ccb7d9a42fefd9fc9ef11bc5932cb72d1b288fddc",
+    "prompt": "a security guard pointing toward empty waiting chairs in a bright AIMA office hall, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/21956769f85a429fb2fbb77ccb7d9a42fefd9fc9ef11bc5932cb72d1b288fddc/image.jpg",
+    "destination_blob_prompt": "image-cache/21956769f85a429fb2fbb77ccb7d9a42fefd9fc9ef11bc5932cb72d1b288fddc/prompt.txt"
+  },
+  {
+    "id": "M-186",
+    "filename": "security_guard_waiting_area_banner_v2_1797066412801.jpg",
+    "sha256": "ef43414a3ee8f2b5be1c7f027496cef50f3b1a06a00560398f1399d459cfdc0a",
+    "prompt": "a friendly security guard gesturing toward the waiting area and telling a parent they will be called, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/ef43414a3ee8f2b5be1c7f027496cef50f3b1a06a00560398f1399d459cfdc0a/image.jpg",
+    "destination_blob_prompt": "image-cache/ef43414a3ee8f2b5be1c7f027496cef50f3b1a06a00560398f1399d459cfdc0a/prompt.txt"
+  },
+  {
+    "id": "M-187",
+    "filename": "security_guard_waiting_area_banner_v3_1797066477611.jpg",
+    "sha256": "13f5b10e99faf073a5cdb2ad670b4a54d5bd6ff36cc67b8066e2c2279e094b71",
+    "prompt": "a security guard standing near the waiting area and gesturing toward the parent to wait patiently, colorful friendly illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/13f5b10e99faf073a5cdb2ad670b4a54d5bd6ff36cc67b8066e2c2279e094b71/image.jpg",
+    "destination_blob_prompt": "image-cache/13f5b10e99faf073a5cdb2ad670b4a54d5bd6ff36cc67b8066e2c2279e094b71/prompt.txt"
+  },
+  {
+    "id": "M-188",
+    "filename": "mothers_office_nearby_1797152507455.jpg",
+    "sha256": "5bb3f233a1f89041b6b55dfaa9d740fdf7d8af9f39d6d7c2e81a8eb00445ef3f",
+    "prompt": "a young boy talking to his friend about his mother's office nearby, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/5bb3f233a1f89041b6b55dfaa9d740fdf7d8af9f39d6d7c2e81a8eb00445ef3f/image.jpg",
+    "destination_blob_prompt": "image-cache/5bb3f233a1f89041b6b55dfaa9d740fdf7d8af9f39d6d7c2e81a8eb00445ef3f/prompt.txt"
   }
 ]
