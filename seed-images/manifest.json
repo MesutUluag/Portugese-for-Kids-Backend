@@ -1502,5 +1502,101 @@
     "prompt": "a young boy talking to his friend about his mother's office nearby, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
     "destination_blob_image": "image-cache/5bb3f233a1f89041b6b55dfaa9d740fdf7d8af9f39d6d7c2e81a8eb00445ef3f/image.jpg",
     "destination_blob_prompt": "image-cache/5bb3f233a1f89041b6b55dfaa9d740fdf7d8af9f39d6d7c2e81a8eb00445ef3f/prompt.txt"
+  },
+  {
+    "id": "M-189",
+    "filename": "m_189_wide_1797198635375.jpg",
+    "sha256": "a8e7a3c3276f99d67c9b709b8418be1c27a7fe0406c8054532cdcb5098dddc64",
+    "prompt": "a customer standing in front of a fish counter waiting for their number to be called, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/a8e7a3c3276f99d67c9b709b8418be1c27a7fe0406c8054532cdcb5098dddc64/image.jpg",
+    "destination_blob_prompt": "image-cache/a8e7a3c3276f99d67c9b709b8418be1c27a7fe0406c8054532cdcb5098dddc64/prompt.txt"
+  },
+  {
+    "id": "M-190",
+    "filename": "m_190_wide_1797198610276.jpg",
+    "sha256": "befa56f0b24243f46f4a6f204309ae4878c80e84cc882a80857242c46b4bb6d7",
+    "prompt": "a young boy apologizing to his classmate after accidentally smudging a drawing on a desk, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/befa56f0b24243f46f4a6f204309ae4878c80e84cc882a80857242c46b4bb6d7/image.jpg",
+    "destination_blob_prompt": "image-cache/befa56f0b24243f46f4a6f204309ae4878c80e84cc882a80857242c46b4bb6d7/prompt.txt"
+  },
+  {
+    "id": "M-191",
+    "filename": "m191_waiter_kitchen_v2_1797198669596.jpg",
+    "sha256": "3571e32f29e66c81961a508edf622e2d4bc695bb23bf4a22e63863fffb4383c8",
+    "prompt": "a friendly waiter smiling while heading to the kitchen to prepare the meal, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/3571e32f29e66c81961a508edf622e2d4bc695bb23bf4a22e63863fffb4383c8/image.jpg",
+    "destination_blob_prompt": "image-cache/3571e32f29e66c81961a508edf622e2d4bc695bb23bf4a22e63863fffb4383c8/prompt.txt"
+  },
+  {
+    "id": "M-193",
+    "filename": "lisbon_family_car_storybook_banner_1797238909437.jpg",
+    "sha256": "b91741dff02415c618fc50dd6024c4701775ede2f5a9ed71ef8c3c8c474222ad",
+    "prompt": "a family getting out of their car on a sunny Lisbon street to start walking, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/b91741dff02415c618fc50dd6024c4701775ede2f5a9ed71ef8c3c8c474222ad/image.jpg",
+    "destination_blob_prompt": "image-cache/b91741dff02415c618fc50dd6024c4701775ede2f5a9ed71ef8c3c8c474222ad/prompt.txt"
+  },
+  {
+    "id": "M-192",
+    "filename": "checking_car_door_portugal_banner_1797238914620.jpg",
+    "sha256": "ac6d7c40c31a9ffef61b20c3c4306056ac44b76c23be3a1eab8340ccdbe2eaef",
+    "prompt": "a person checking the car door handle on a sunny street in Portugal, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/ac6d7c40c31a9ffef61b20c3c4306056ac44b76c23be3a1eab8340ccdbe2eaef/image.jpg",
+    "destination_blob_prompt": "image-cache/ac6d7c40c31a9ffef61b20c3c4306056ac44b76c23be3a1eab8340ccdbe2eaef/prompt.txt"
+  },
+  {
+    "id": "M-195",
+    "filename": "cashier_tap_card_banner_1797238967920.jpg",
+    "sha256": "f059f431b7a76733d65211aa80f4c47a1981c0fe8dbf63848f62043e7b5ee58d",
+    "prompt": "a cashier gesturing for a customer to tap their bank card on the payment terminal, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/f059f431b7a76733d65211aa80f4c47a1981c0fe8dbf63848f62043e7b5ee58d/image.jpg",
+    "destination_blob_prompt": "image-cache/f059f431b7a76733d65211aa80f4c47a1981c0fe8dbf63848f62043e7b5ee58d/prompt.txt"
+  },
+  {
+    "id": "M-194",
+    "filename": "child_arriving_lunch_banner_1797238971978.jpg",
+    "sha256": "39a4eafada9e574f997b0d1c81f5e7c10baa8de1b1b8ecc9c4e343d7f69f4bb7",
+    "prompt": "a child in the back seat of a car looking excited about arriving for lunch, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/39a4eafada9e574f997b0d1c81f5e7c10baa8de1b1b8ecc9c4e343d7f69f4bb7/image.jpg",
+    "destination_blob_prompt": "image-cache/39a4eafada9e574f997b0d1c81f5e7c10baa8de1b1b8ecc9c4e343d7f69f4bb7/prompt.txt"
+  },
+  {
+    "id": "M-196",
+    "filename": "supermarket_cashier_receipt_1797238996363.jpg",
+    "sha256": "d8ad9ca237cfeff5581e620d09fa99c5871714093236c9c2119232e1489d1815",
+    "prompt": "a supermarket cashier asking a customer if they want their tax number on the receipt, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/d8ad9ca237cfeff5581e620d09fa99c5871714093236c9c2119232e1489d1815/image.jpg",
+    "destination_blob_prompt": "image-cache/d8ad9ca237cfeff5581e620d09fa99c5871714093236c9c2119232e1489d1815/prompt.txt"
+  },
+  {
+    "id": "M-197",
+    "filename": "parking_app_banner_1797325332745.jpg",
+    "sha256": "fa72858a9a733f10f6dd946c9a357105b159c9e4a8c4dbae508e6261ede4da59",
+    "prompt": "a person using a parking app on a smartphone inside a car, dashboard visible, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/fa72858a9a733f10f6dd946c9a357105b159c9e4a8c4dbae508e6261ede4da59/image.jpg",
+    "destination_blob_prompt": "image-cache/fa72858a9a733f10f6dd946c9a357105b159c9e4a8c4dbae508e6261ede4da59/prompt.txt"
+  },
+  {
+    "id": "M-198",
+    "filename": "cafe_family_waiter_banner_1797325372401.jpg",
+    "sha256": "f22aee210a90da6b13d48ca78bbd7fe4cd56fc5a1fe8df9b3032d210e70f517e",
+    "prompt": "a friendly waiter smiling at a family sitting at a table with pastries, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/f22aee210a90da6b13d48ca78bbd7fe4cd56fc5a1fe8df9b3032d210e70f517e/image.jpg",
+    "destination_blob_prompt": "image-cache/f22aee210a90da6b13d48ca78bbd7fe4cd56fc5a1fe8df9b3032d210e70f517e/prompt.txt"
+  },
+  {
+    "id": "M-199",
+    "filename": "children_playing_football_banner_1797498105344.jpg",
+    "sha256": "1703bc03b52bcc9fb5a9bb6c1996e8e06b9ff27b12648b9d1d4c4d08d43cec2f",
+    "prompt": "two children playing football on a school field, one child passing the ball, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/1703bc03b52bcc9fb5a9bb6c1996e8e06b9ff27b12648b9d1d4c4d08d43cec2f/image.jpg",
+    "destination_blob_prompt": "image-cache/1703bc03b52bcc9fb5a9bb6c1996e8e06b9ff27b12648b9d1d4c4d08d43cec2f/prompt.txt"
+  },
+  {
+    "id": "M-200",
+    "filename": "boy_soccer_school_field_banner_1797498098441.jpg",
+    "sha256": "bc48f009b56e3cde122c351b3ed13465afc9cd95e122f4e782d1024fa48cb919",
+    "prompt": "a young boy holding a soccer ball while running towards the school field, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/bc48f009b56e3cde122c351b3ed13465afc9cd95e122f4e782d1024fa48cb919/image.jpg",
+    "destination_blob_prompt": "image-cache/bc48f009b56e3cde122c351b3ed13465afc9cd95e122f4e782d1024fa48cb919/prompt.txt"
   }
 ]
