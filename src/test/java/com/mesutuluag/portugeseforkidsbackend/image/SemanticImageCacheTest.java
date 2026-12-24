@@ -138,6 +138,39 @@ class SemanticImageCacheTest {
         assertThat(cache.get(base)).isEqualTo(IMAGE_A);
     }
 
+    @Test
+    void get_sadBoilerplateStripped_matchesApologizingDrawingPrompt() {
+        String stored = "a young boy apologizing to his classmate after accidentally smudging a drawing on a desk, colorful cute kids illustration, storybook art, bright colors, simple background, no text";
+        String query  = "a young child looking sad while apologizing to a classmate holding a drawing, colorful cute kids illustration, storybook art, bright colors, simple background, no text";
+
+        cache.put(stored, IMAGE_A);
+
+        assertThat(SemanticImageCache.tokenise(query)).doesNotContain("sad");
+        assertThat(cache.get(query)).isEqualTo(IMAGE_A);
+    }
+
+    @Test
+    void get_healthCenterUsUkSpelling_matchesHospitalReceptionPrompt() {
+        String stored = "a parent and child at a hospital reception desk with a receptionist in a bright health centre, colorful cute kids illustration, storybook art, bright colors, simple background, no text";
+        String query  = "a friendly receptionist pointing towards the waiting room area in a bright Portuguese health center, colorful cute kids illustration, storybook art, bright colors, simple background, no text";
+
+        cache.put(stored, IMAGE_A);
+
+        assertThat(SemanticImageCache.tokenise(query)).contains("hospital");
+        assertThat(cache.get(query)).isEqualTo(IMAGE_A);
+    }
+
+    @Test
+    void get_brightlyLitHospitalWaitingRoom_matchesFamilyWaitingRoomPrompt() {
+        String stored = "a family sitting in a hospital waiting room with plastic chairs and a number display board, colorful cute kids illustration, storybook art, bright colors, simple background, no text";
+        String query  = "a parent and child sitting on chairs in a brightly lit hospital waiting room, colorful cute kids illustration, storybook art, bright colors, simple background, no text";
+
+        cache.put(stored, IMAGE_A);
+
+        assertThat(SemanticImageCache.tokenise(query)).doesNotContain("brightly", "lit");
+        assertThat(cache.get(query)).isEqualTo(IMAGE_A);
+    }
+
     // -------------------------------------------------------------------------
     // Semantic hit — minor surface variation (word order, extra adjective)
     // -------------------------------------------------------------------------

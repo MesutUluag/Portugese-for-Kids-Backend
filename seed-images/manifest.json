@@ -1598,5 +1598,85 @@
     "prompt": "a young boy holding a soccer ball while running towards the school field, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
     "destination_blob_image": "image-cache/bc48f009b56e3cde122c351b3ed13465afc9cd95e122f4e782d1024fa48cb919/image.jpg",
     "destination_blob_prompt": "image-cache/bc48f009b56e3cde122c351b3ed13465afc9cd95e122f4e782d1024fa48cb919/prompt.txt"
+  },
+  {
+    "id": "M-201",
+    "filename": "hide_and_seek_banner_1797843676890.jpg",
+    "sha256": "e82abfa95135f9865139e2a6ad9fc2130030c2b61eebbf9adf2677218de077ca",
+    "prompt": "a child running to hide behind a bush while the other counts, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/e82abfa95135f9865139e2a6ad9fc2130030c2b61eebbf9adf2677218de077ca/image.jpg",
+    "destination_blob_prompt": "image-cache/e82abfa95135f9865139e2a6ad9fc2130030c2b61eebbf9adf2677218de077ca/prompt.txt"
+  },
+  {
+    "id": "M-202",
+    "filename": "boy_counting_hide_and_seek_1797843714709.jpg",
+    "sha256": "d48ee080ef467f3496cf1fea4e2a4d14092cb865638df77fbb597f62327987d5",
+    "prompt": "a young boy covering his eyes with his hands counting near a tree, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/d48ee080ef467f3496cf1fea4e2a4d14092cb865638df77fbb597f62327987d5/image.jpg",
+    "destination_blob_prompt": "image-cache/d48ee080ef467f3496cf1fea4e2a4d14092cb865638df77fbb597f62327987d5/prompt.txt"
+  },
+  {
+    "id": "M-203",
+    "filename": "hide_and_seek_playground_1797843755463.jpg",
+    "sha256": "34401b959fe6d12da181084c9eb13a94a8e52a14d480b7ed4eb1064097873a0c",
+    "prompt": "a child covering their eyes to count while playing hide and seek in the playground, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/34401b959fe6d12da181084c9eb13a94a8e52a14d480b7ed4eb1064097873a0c/image.jpg",
+    "destination_blob_prompt": "image-cache/34401b959fe6d12da181084c9eb13a94a8e52a14d480b7ed4eb1064097873a0c/prompt.txt"
+  },
+  {
+    "id": "M-204",
+    "filename": "child_goalkeeper_soccer_1797843800094.jpg",
+    "sha256": "ea0b9035209dbe48a0f0020bd6d24a37b3eb5f140fdf4239fb67d3e806c27a64",
+    "prompt": "a child standing in front of a goalpost waiting to catch a soccer ball, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/ea0b9035209dbe48a0f0020bd6d24a37b3eb5f140fdf4239fb67d3e806c27a64/image.jpg",
+    "destination_blob_prompt": "image-cache/ea0b9035209dbe48a0f0020bd6d24a37b3eb5f140fdf4239fb67d3e806c27a64/prompt.txt"
+  },
+  {
+    "id": "M-205",
+    "filename": "M-205_16x7.jpg",
+    "sha256": "f16435207d3d6bdd7313a9e478b9e162a8b213667250b14a9c8859876eed8a5a",
+    "prompt": "an airport staff member helping a family attach a luggage tag to a suitcase at a check-in counter, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/f16435207d3d6bdd7313a9e478b9e162a8b213667250b14a9c8859876eed8a5a/image.jpg",
+    "destination_blob_prompt": "image-cache/f16435207d3d6bdd7313a9e478b9e162a8b213667250b14a9c8859876eed8a5a/prompt.txt"
+  },
+  {
+    "id": "M-206",
+    "filename": "M-206_16x7.jpg",
+    "sha256": "2fa0c67e7290c8b3de2ff940410c913f5153d515ca5ac085d82dc813e5783b69",
+    "prompt": "a parent showing a mobile phone screen with a boarding pass to an airport staff member at a check-in counter, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/2fa0c67e7290c8b3de2ff940410c913f5153d515ca5ac085d82dc813e5783b69/image.jpg",
+    "destination_blob_prompt": "image-cache/2fa0c67e7290c8b3de2ff940410c913f5153d515ca5ac085d82dc813e5783b69/prompt.txt"
+  },
+  {
+    "id": "M-207",
+    "filename": "M-207_16x7.jpg",
+    "sha256": "67ce7b1ba101c427aed1c02fe92ae24aa299a596e0959fa98fbc3e50b458f949",
+    "prompt": "a doctor with a stethoscope asking a child to open their mouth for an exam, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/67ce7b1ba101c427aed1c02fe92ae24aa299a596e0959fa98fbc3e50b458f949/image.jpg",
+    "destination_blob_prompt": "image-cache/67ce7b1ba101c427aed1c02fe92ae24aa299a596e0959fa98fbc3e50b458f949/prompt.txt"
+  },
+  {
+    "id": "M-208",
+    "filename": "M-208_16x7.jpg",
+    "sha256": "6fae6b5d402f958c5d80b83ec497e3f32a9796a2f7d7146b17aa5407e9636fc3",
+    "prompt": "a young boy preparing to kick a soccer ball towards a goal, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/6fae6b5d402f958c5d80b83ec497e3f32a9796a2f7d7146b17aa5407e9636fc3/image.jpg",
+    "destination_blob_prompt": "image-cache/6fae6b5d402f958c5d80b83ec497e3f32a9796a2f7d7146b17aa5407e9636fc3/prompt.txt"
+  },
+  {
+    "id": "M-209",
+    "filename": "M-209_16x7.jpg",
+    "sha256": "9f351ebbc66c0d48e218efb6686ad9989e3323f0d05bd89b25b0419b3b3b9832",
+    "prompt": "a family walking through a bright airport corridor following signs towards arrivals, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/9f351ebbc66c0d48e218efb6686ad9989e3323f0d05bd89b25b0419b3b3b9832/image.jpg",
+    "destination_blob_prompt": "image-cache/9f351ebbc66c0d48e218efb6686ad9989e3323f0d05bd89b25b0419b3b3b9832/prompt.txt"
+  },
+  {
+    "id": "M-210",
+    "filename": "m210_doctor_temperature_banner_1798016523752.jpg",
+    "sha256": "0d6447e9e2d5f70385c35600f5ad4135308bab01388904ff87a37a98f3fec37d",
+    "prompt": "a patient sitting on an examination table while a doctor measures their temperature with a thermometer, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/0d6447e9e2d5f70385c35600f5ad4135308bab01388904ff87a37a98f3fec37d/image.jpg",
+    "destination_blob_prompt": "image-cache/0d6447e9e2d5f70385c35600f5ad4135308bab01388904ff87a37a98f3fec37d/prompt.txt"
   }
 ]

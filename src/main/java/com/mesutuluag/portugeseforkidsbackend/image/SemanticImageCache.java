@@ -81,14 +81,14 @@ public class SemanticImageCache {
     private static final Set<String> BOILERPLATE_WORDS = Set.of(
             // Style boilerplate (US & UK spellings)
             "colorful", "colourful", "cute", "kids", "illustration", "storybook", "art",
-            "bright", "colors", "colours", "simple", "background", "no", "text",
+            "bright", "brightly", "lit", "colors", "colours", "simple", "background", "no", "text",
             "friendly", "style", "cartoon", "digital", "painting", "render",
             "scene", "image", "photo", "picture",
             // Scene-dressing: spatial / positional
             "against", "behind", "beside", "front", "side", "corner",
             "wall", "door", "tree", "outside", "inside", "nearby", "area",
             // Scene-dressing: descriptive adjectives & nationality boilerplate
-            "sunny", "happy", "laughing", "excited", "cheerful", "joyful",
+            "sunny", "happy", "sad", "laughing", "excited", "cheerful", "joyful",
             "cozy", "traditional", "formal", "official", "original", "fresh", "new",
             "young", "little", "small", "big", "tall", "short",
             "wooden", "plastic", "round", "filled", "portuguese", "portugal", "lisbon", "city",
@@ -182,6 +182,8 @@ public class SemanticImageCache {
         s.put("market",    "store");
         s.put("supermarket","store");
         s.put("clinic",    "hospital");
+        s.put("health",    "hospital");
+        s.put("center",    "centre");
         s.put("cafe",      "cafeteria");
         s.put("pastelaria","cafeteria");
         s.put("gas",       "petrol");
@@ -829,7 +831,8 @@ public class SemanticImageCache {
                 .replaceAll("\\b(?:convenience|petrol|gas|galp)\\s+(?:shop|store)s?\\b", "petrol counter")
                 .replaceAll("\\bpencil\\s+cases?\\b", "pencil")
                 .replaceAll("\\bsigns?\\s+showing\\b", "sign")
-                .replaceAll("\\bmedical\\s+(?:office|room|center|centre)s?\\b", "hospital")
+                .replaceAll("\\b(?:medical|health)\\s+(?:office|room|center|centre)s?\\b", "hospital")
+                .replaceAll("\\bnumber\\s+display\\s+board\\b", "ticket")
                 .replaceAll("\\bdisplay\\s+screen\\b", "board")
                 .replaceAll("\\bdrink\\s+order\\b", "order")
                 .replaceAll("\\basking\\s+(?:the\\s+family\\s+)?what\\s+they\\s+would\\s+like\\s+to\\s+drink\\b", "notepad order")
