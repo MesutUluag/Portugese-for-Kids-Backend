@@ -1678,5 +1678,21 @@
     "prompt": "a patient sitting on an examination table while a doctor measures their temperature with a thermometer, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
     "destination_blob_image": "image-cache/0d6447e9e2d5f70385c35600f5ad4135308bab01388904ff87a37a98f3fec37d/image.jpg",
     "destination_blob_prompt": "image-cache/0d6447e9e2d5f70385c35600f5ad4135308bab01388904ff87a37a98f3fec37d/prompt.txt"
+  },
+  {
+    "id": "M-211",
+    "filename": "m_211_1798189272119.jpg",
+    "sha256": "a6be92f3ba9050c47b701f12ef511eb6a43b3b7ffb56c3b844d9d4407ad75d61",
+    "prompt": "a family ordering drinks at a cozy Portuguese caf\u00e9 counter, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/a6be92f3ba9050c47b701f12ef511eb6a43b3b7ffb56c3b844d9d4407ad75d61/image.jpg",
+    "destination_blob_prompt": "image-cache/a6be92f3ba9050c47b701f12ef511eb6a43b3b7ffb56c3b844d9d4407ad75d61/prompt.txt"
+  },
+  {
+    "id": "M-212",
+    "filename": "m_212_1798189294879.jpg",
+    "sha256": "a1d0f46df2370e5468d461837ef5add0ec72d48f1906c878972aa5bc769b694f",
+    "prompt": "a parent placing a clear plastic bag with liquids into a grey plastic bin at a security checkpoint, colorful cute kids illustration, storybook art, bright colors, simple background, no text",
+    "destination_blob_image": "image-cache/a1d0f46df2370e5468d461837ef5add0ec72d48f1906c878972aa5bc769b694f/image.jpg",
+    "destination_blob_prompt": "image-cache/a1d0f46df2370e5468d461837ef5add0ec72d48f1906c878972aa5bc769b694f/prompt.txt"
   }
 ]

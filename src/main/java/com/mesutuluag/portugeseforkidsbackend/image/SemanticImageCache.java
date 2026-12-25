@@ -256,8 +256,15 @@ public class SemanticImageCache {
         s.put("reversed",   "park");
         s.put("unbuckling", "check");
         s.put("buckling",   "check");
-        s.put("placing",    "share");
+        s.put("placing",    "place");
+        s.put("places",     "place");
+        s.put("placed",     "place");
+        s.put("putting",    "place");
+        s.put("puts",       "place");
+        s.put("put",        "place");
         s.put("sharing",    "share");
+        s.put("shares",     "share");
+        s.put("shared",     "share");
         s.put("telling",    "talk");
         s.put("eating",    "eat");
         s.put("eats",      "eat");

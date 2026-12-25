@@ -171,6 +171,19 @@ class SemanticImageCacheTest {
         assertThat(cache.get(query)).isEqualTo(IMAGE_A);
     }
 
+    @Test
+    void get_puttingVsPlacing_mapsToPlaceNotShareAndMatchesSecurityBinPrompt() {
+        String stored = "a parent placing a clear plastic bag with liquids into a grey plastic bin at a security checkpoint, colorful cute kids illustration, storybook art, bright colors, simple background, no text";
+        String query  = "a parent putting a clear plastic bag with liquids into a grey plastic bin at a security checkpoint, colorful cute kids illustration, storybook art, bright colors, simple background, no text";
+
+        cache.put(stored, IMAGE_A);
+
+        assertThat(SemanticImageCache.tokenise(stored)).contains("place").doesNotContain("share");
+        assertThat(SemanticImageCache.tokenise(query)).contains("place").doesNotContain("share");
+        assertThat(SemanticImageCache.tokenise("two children sharing pencils at a desk")).contains("share");
+        assertThat(cache.get(query)).isEqualTo(IMAGE_A);
+    }
+
     // -------------------------------------------------------------------------
     // Semantic hit — minor surface variation (word order, extra adjective)
     // -------------------------------------------------------------------------
