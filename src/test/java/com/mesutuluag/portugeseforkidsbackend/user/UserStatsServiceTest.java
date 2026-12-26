@@ -268,4 +268,23 @@ class UserStatsServiceTest {
         UserProfile fresh = service.syncStats("u-del", "del@test.com", "BraveOwl", req);
         assertThat(fresh.stats().totalScore()).isEqualTo(25);
     }
+
+    @Test
+    void syncStats_acceptsGame9ModeDeltas() {
+        String today = LocalDate.now(ZoneOffset.UTC).toString();
+        StatsSyncRequest req = new StatsSyncRequest();
+        req.setActiveSecondsDelta(45);
+        req.setScoreDelta(18);
+        req.setScoreByModeDelta(Map.of("game9", 18));
+        req.setTimeByModeDelta(Map.of("game9", 45));
+        req.setGamesCompletedDelta(Map.of("game9", 2));
+        req.setClientDate(today);
+
+        UserProfile profile = service.syncStats("u-game9", "g9@test.com", "Sofia", req);
+
+        assertThat(profile.stats().totalScore()).isEqualTo(18);
+        assertThat(profile.stats().scoreByMode()).containsEntry("game9", 18);
+        assertThat(profile.stats().timeByModeSeconds()).containsEntry("game9", 45);
+        assertThat(profile.stats().gamesCompletedByMode()).containsEntry("game9", 2);
+    }
 }
