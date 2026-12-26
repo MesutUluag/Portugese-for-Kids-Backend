@@ -184,6 +184,29 @@ class SemanticImageCacheTest {
         assertThat(cache.get(query)).isEqualTo(IMAGE_A);
     }
 
+    @Test
+    void get_classmateMapsToSchoolDomain_matchesDrawingAtSchoolDeskAndBlocksClinic() {
+        String schoolDrawing = "a child drawing a big yellow sun on a piece of paper at a school desk, colorful cute kids illustration, storybook art, bright colors, simple background, no text";
+        String clinicDesk    = "a doctor in a white coat talking to a parent and child at a desk in a bright Portuguese clinic, colorful cute kids illustration, storybook art, bright colors, simple background, no text";
+        String query         = "a child pointing at a colorful drawing on a desk, smiling at a classmate, colorful cute kids illustration, storybook art, bright colors, simple background, no text";
+
+        cache.put(schoolDrawing, IMAGE_A);
+        cache.put(clinicDesk, IMAGE_B);
+
+        assertThat(SemanticImageCache.tokenise(query)).contains("school");
+        assertThat(SemanticImageCache.tokenise(schoolDrawing)).doesNotContain("piece");
+        assertThat(cache.get(query)).isEqualTo(IMAGE_A);
+    }
+
+    @Test
+    void tokenise_beingStopWordAndPieceBoilerplateAndCrayonSynonym() {
+        String[] waterTokens = SemanticImageCache.tokenise("a happy family sitting at a wooden restaurant table, a glass of water being poured");
+        assertThat(waterTokens).doesNotContain("being");
+
+        String[] paperTokens = SemanticImageCache.tokenise("a child drawing on a piece of paper with crayons at a school desk");
+        assertThat(paperTokens).contains("pencil", "school").doesNotContain("piece", "crayon", "crayons");
+    }
+
     // -------------------------------------------------------------------------
     // Semantic hit — minor surface variation (word order, extra adjective)
     // -------------------------------------------------------------------------

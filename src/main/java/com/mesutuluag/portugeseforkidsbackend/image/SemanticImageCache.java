@@ -61,7 +61,7 @@ public class SemanticImageCache {
     private static final Set<String> STOP_WORDS = Set.of(
             "a", "an", "the", "and", "or", "of", "in", "on", "at", "to",
             "for", "with", "is", "are", "that", "this", "it", "its", "be",
-            "by", "as", "from", "up", "was", "has", "have", "had", "not",
+            "by", "as", "from", "up", "was", "being", "has", "have", "had", "not",
             "about", "after", "into", "over", "down", "through", "their",
             "them", "our", "your", "his", "her", "while", "towards", "toward",
             "under", "near", "very", "much", "some", "any", "more", "before", "here", "until", "out",
@@ -101,7 +101,7 @@ public class SemanticImageCache {
             "turn", "convenience", "uniform", "contactless", "successful", "purchase", "open", "distance",
             "permission", "finished", "finish", "nodding", "nod", "leaning", "lean", "word", "sentence",
             "room", "math", "away", "fetch", "gestur", "gesture", "gesturing", "taking", "symptom", "symptoms", "start",
-            "meal", "bottle", "glass", "recommend", "head", "heading"
+            "meal", "bottle", "glass", "piece", "recommend", "head", "heading"
     );
 
     /** Nouns ending in -er/-or that should not have their suffix stripped to a verb stem. */
@@ -158,7 +158,8 @@ public class SemanticImageCache {
         s.put("pupil",     "school");
         s.put("baby",      "child");
         s.put("friend",    "child");
-        s.put("classmate", "child");
+        s.put("classmate", "school");
+        s.put("classmates","school");
         s.put("man",       "person");
         s.put("woman",     "person");
         s.put("lady",      "person");
@@ -198,6 +199,8 @@ public class SemanticImageCache {
         s.put("teacher",   "school");
         s.put("teachers",  "school");
         s.put("textbook",  "book");
+        s.put("crayon",    "pencil");
+        s.put("crayons",   "pencil");
         s.put("reception", "receptionist");
         s.put("airport",   "airport");
         s.put("pharmacy",  "pharmacy");
