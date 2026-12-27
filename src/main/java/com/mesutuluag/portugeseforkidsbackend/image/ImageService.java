@@ -122,7 +122,7 @@ public class ImageService {
                     return jpeg;
                 }
             } catch (Exception e) {
-                log.warn("[image-service] Gemini path failed: {}", e.getMessage());
+                log.warn("[image-service] Gemini path failed: {} ({})", e.getClass().getSimpleName(), e.getMessage());
             }
         }
 
@@ -140,7 +140,7 @@ public class ImageService {
             log.warn("[image-service] Cache miss and Gemini failed for prompt='{}' (bestScore={})",
                     preview, scoreStr);
         } else {
-            log.info("[image-service] Cache miss for prompt='{}' (bestScore={})",
+            log.debug("[image-service] Cache miss for prompt='{}' (bestScore={})",
                     preview, scoreStr);
         }
         return null;
@@ -181,7 +181,7 @@ public class ImageService {
             );
             missedImagePromptStore.get().recordMissAsync(record);
         } catch (Exception e) {
-            log.warn("[image-service] Failed to enqueue missed prompt record: {}", e.getMessage());
+            log.warn("[image-service] Failed to enqueue missed prompt record", e);
         }
     }
 

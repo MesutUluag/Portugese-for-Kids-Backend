@@ -53,7 +53,7 @@ public class GeminiImageClient {
         this.cooldownDuration = cooldownDuration != null ? cooldownDuration : DEFAULT_COOLDOWN;
         Client built = null;
         if (!enabled) {
-            log.info("[gemini-client] Gemini image generation is disabled via gemini.image.enabled=false");
+            log.debug("[gemini-client] Gemini image generation is disabled via gemini.image.enabled=false");
         } else if (apiKey != null && !apiKey.isBlank()) {
             try {
                 built = Client.builder()
@@ -82,7 +82,7 @@ public class GeminiImageClient {
                 return false;
             }
             cooldownUntil = null;
-            log.info("[gemini-client] Cooldown expired; re-enabling Gemini image client");
+            log.debug("[gemini-client] Cooldown expired; re-enabling Gemini image client");
         }
         return true;
     }

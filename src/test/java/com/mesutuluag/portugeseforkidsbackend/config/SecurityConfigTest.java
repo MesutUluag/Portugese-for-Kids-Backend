@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -81,6 +82,16 @@ class SecurityConfigTest {
     }
 
     @Test
+    void invalidBearerToken_returns401() throws Exception {
+        when(jwtDecoder.decode("bad-token")).thenThrow(new BadJwtException("Token expired"));
+
+        mockMvc.perform(get("/api/user/me")
+                .header("Authorization", "Bearer bad-token"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("unauthorized"));
+    }
+
+    @Test
     void deleteUserMe_requiresAuthAndReturns204WhenAuthenticated() throws Exception {
         mockMvc.perform(delete("/api/user/me"))
                 .andExpect(status().isUnauthorized());
@@ -134,6 +145,7 @@ class SecurityConfigTest {
                 .header("Access-Control-Request-Method", "POST")
                 .header("Access-Control-Request-Headers", "authorization,content-type"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Access-Control-Allow-Origin", "https://mesutuluag.github.io"));
+                .andExpect(header().string("Access-Control-Allow-Origin", "https://mesutuluag.github.io"))
+                .andExpect(header().string("Access-Control-Max-Age", "3600"));
     }
 }

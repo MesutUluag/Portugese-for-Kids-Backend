@@ -28,11 +28,11 @@ public class FirestoreConfig {
         try {
             options = FirestoreOptions.newBuilder().setProjectId(projectId).build();
         } catch (Exception e) {
-            log.warn("[firestore-config] Falling back to default FirestoreOptions: {}", e.getMessage());
+            log.warn("[firestore-config] Falling back to default FirestoreOptions", e);
             options = FirestoreOptions.getDefaultInstance();
         }
         Firestore client = options.getService();
-        log.info("[firestore-config] Initialized shared Firestore client for project='{}'", options.getProjectId());
+        log.debug("[firestore-config] Initialized shared Firestore client for project='{}'", options.getProjectId());
         return client;
     }
 }

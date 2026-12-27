@@ -87,7 +87,7 @@ public class FirestoreMissedImageStore implements MissedImagePromptStore {
                 Executors.newVirtualThreadPerTaskExecutor(),
                 true
         );
-        log.info("[firestore-missed-images] initialized collection='{}', dedupWindow={}s, reopenAfter={}h",
+        log.debug("[firestore-missed-images] initialized collection='{}', dedupWindow={}s, reopenAfter={}h",
                 collectionName, dedupWindowSeconds, reopenAfterHours);
     }
 
@@ -192,8 +192,8 @@ public class FirestoreMissedImageStore implements MissedImagePromptStore {
             Thread.currentThread().interrupt();
             log.warn("[firestore-missed-images] Interrupted persisting miss hash='{}'", promptHash.substring(0, 8));
         } catch (Exception e) {
-            log.warn("[firestore-missed-images] Failed to persist miss hash='{}': {}",
-                    promptHash.substring(0, 8), e.getMessage());
+            log.warn("[firestore-missed-images] Failed to persist miss hash='{}'",
+                    promptHash.substring(0, 8), e);
         }
     }
 

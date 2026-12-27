@@ -42,7 +42,6 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(StoryGenerationException.class)
 	public ResponseEntity<Map<String, Object>> handleStoryGenerationException(StoryGenerationException ex) {
-		log.error("[story-error] Story generation failed: {}", ex.getMessage());
 		return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
 				.body(Map.of(
 						"error", "story_generation_failed",

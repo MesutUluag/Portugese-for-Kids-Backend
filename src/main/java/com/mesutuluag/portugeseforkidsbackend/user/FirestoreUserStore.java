@@ -44,7 +44,7 @@ public class FirestoreUserStore {
         this.firestore = firestore;
         this.collectionName = collectionName;
         this.semaphore = new Semaphore(maxConcurrentOps > 0 ? maxConcurrentOps : 32);
-        log.info("[firestore-store] initialized for collection='{}'", collectionName);
+        log.debug("[firestore-store] initialized for collection='{}'", collectionName);
     }
 
     public UserProfile getOrCreateProfile(String uid, String email, String displayName) {
@@ -79,7 +79,7 @@ public class FirestoreUserStore {
             Thread.currentThread().interrupt();
             throw new UserStoreException("Interrupted fetching profile for uid=" + uid, e);
         } catch (ExecutionException | TimeoutException e) {
-            log.error("[firestore-store] Failed to get profile for uid={}: {}", uid, e.getMessage());
+            log.error("[firestore-store] Failed to get profile for uid={}", uid, e);
             throw new UserStoreException("Failed to get profile for uid=" + uid, e);
         }
     }
@@ -136,7 +136,7 @@ public class FirestoreUserStore {
             Thread.currentThread().interrupt();
             throw new UserStoreException("Interrupted syncing stats for uid=" + uid, e);
         } catch (ExecutionException | TimeoutException e) {
-            log.error("[firestore-store] Failed to sync stats for uid={}: {}", uid, e.getMessage());
+            log.error("[firestore-store] Failed to sync stats for uid={}", uid, e);
             throw new UserStoreException("Failed to sync stats for uid=" + uid, e);
         }
     }
@@ -157,7 +157,7 @@ public class FirestoreUserStore {
             Thread.currentThread().interrupt();
             throw new UserStoreException("Interrupted deleting profile for uid=" + uid, e);
         } catch (ExecutionException | TimeoutException e) {
-            log.error("[firestore-store] Failed to delete profile for uid={}: {}", uid, e.getMessage());
+            log.error("[firestore-store] Failed to delete profile for uid={}", uid, e);
             throw new UserStoreException("Failed to delete profile for uid=" + uid, e);
         }
     }
@@ -275,7 +275,7 @@ public class FirestoreUserStore {
             Thread.currentThread().interrupt();
             throw new UserStoreException("Interrupted fetching leaderboard", e);
         } catch (ExecutionException | TimeoutException e) {
-            log.error("[firestore-store] Failed to get leaderboard: {}", e.getMessage());
+            log.error("[firestore-store] Failed to get leaderboard", e);
             throw new UserStoreException("Failed to get leaderboard", e);
         }
     }
@@ -293,7 +293,7 @@ public class FirestoreUserStore {
                 semaphore.release();
             }
         } catch (Exception e) {
-            log.warn("[firestore-store] Failed to get user count: {}", e.getMessage());
+            log.warn("[firestore-store] Failed to get user count", e);
             return 0;
         }
     }
