@@ -501,8 +501,12 @@ public class SemanticImageCache {
                         }
                     }
                 }
-            log.info("[semantic-cache] warmed {} entries from GCS", prepared.size());
+                if (prepared.isEmpty()) {
+                    log.warn("[semantic-cache] GCS warmup completed with 0 entries");
+                }
             });
+        } catch (Exception e) {
+            log.error("[semantic-cache] Async GCS warmup failed", e);
         } finally {
             warmupComplete.set(true);
         }
@@ -558,7 +562,7 @@ public class SemanticImageCache {
         }
 
         if (added > 0) {
-            log.info("[semantic-cache] incremental GCS refresh added {} new entries (total={})", added, totalSize);
+            log.debug("[semantic-cache] incremental GCS refresh added {} new entries (total={})", added, totalSize);
         }
         return added;
     }
@@ -608,7 +612,7 @@ public class SemanticImageCache {
             // 1. O(1) Fast path: exact string match (also updates LRU order)
             CacheEntry exactHit = cache.get(prompt);
             if (exactHit != null) {
-                log.info("[semantic-cache] EXACT HIT key='{}'", truncate(prompt));
+                log.debug("[semantic-cache] EXACT HIT key='{}'", truncate(prompt));
                 return LookupResult.hit(exactHit.jpeg(), 1.0, prompt, warmupComplete.get(), cache.size());
             }
 
@@ -671,7 +675,7 @@ public class SemanticImageCache {
                         .filter(c -> c.score() >= topTierFloor)
                         .toList();
                 Candidate chosen = topCandidates.get(RANDOM.nextInt(topCandidates.size()));
-                log.info("[semantic-cache] SEMANTIC HIT score={} key='{}' (picked 1 of {})",
+                log.debug("[semantic-cache] SEMANTIC HIT score={} key='{}' (picked 1 of {})",
                         String.format("%.3f", chosen.score()), truncate(chosen.key()), topCandidates.size());
                 cache.get(chosen.key()); // touch to update LRU order for the matched key
                 return LookupResult.hit(chosen.jpeg(), chosen.score(), chosen.key(), cacheReady, currentSize);

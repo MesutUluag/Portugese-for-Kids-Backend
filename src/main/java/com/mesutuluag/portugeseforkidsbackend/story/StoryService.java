@@ -103,7 +103,7 @@ public class StoryService {
                     .call()
                     .content();
         } catch (Exception e) {
-            log.error("[story-service] ChatClient call threw exception: {}", e.getMessage(), e);
+            log.error("[story-service] ChatClient call threw exception for context='{}': {}", context, e.getMessage(), e);
             throw new StoryGenerationException("LLM call failed: " + e.getMessage(), e);
         }
 
@@ -125,7 +125,8 @@ public class StoryService {
             return new StoryResponse(objectMapper.writeValueAsString(page));
         } catch (Exception e) {
             String snippet = raw.substring(0, Math.min(200, raw.length()));
-            log.error("[story-service] Failed to parse LLM JSON output (snippet='{}'): {}", snippet, e.getMessage());
+            log.error("[story-service] Failed to parse LLM JSON output for context='{}' (snippet='{}'): {}",
+                    context, snippet, e.getMessage());
             throw new StoryGenerationException("Malformed LLM response: " + e.getMessage(), e);
         }
     }

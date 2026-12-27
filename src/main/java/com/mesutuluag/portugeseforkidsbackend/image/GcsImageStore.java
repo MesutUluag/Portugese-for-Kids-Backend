@@ -76,7 +76,7 @@ public class GcsImageStore {
         this.prefix             = prefix.endsWith("/") ? prefix.substring(0, prefix.length() - 1) : prefix;
         this.maxConcurrentReads = maxConcurrentReads > 0 ? maxConcurrentReads : DEFAULT_MAX_CONCURRENT_READS;
         this.storage            = storage;
-        log.info("[gcs-store] initialised bucket='{}' prefix='{}'", bucket, this.prefix);
+        log.debug("[gcs-store] initialised bucket='{}' prefix='{}'", bucket, this.prefix);
     }
 
     @PreDestroy
@@ -195,12 +195,12 @@ public class GcsImageStore {
                     .filter(e -> e != null)
                     .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
 
-            log.info("[gcs-store] loaded {} {}entries from GCS",
+            log.debug("[gcs-store] loaded {} {}entries from GCS",
                     results.size(), existing.isEmpty() ? "" : "new ");
             return results;
         } catch (Exception e) {
-            log.error("[gcs-store] {} failed: {}",
-                    existing.isEmpty() ? "loadAll" : "loadNewEntries", e.getMessage());
+            log.error("[gcs-store] {} failed for bucket='{}' prefix='{}'",
+                    existing.isEmpty() ? "loadAll" : "loadNewEntries", bucket, prefix, e);
             return List.of();
         }
     }
@@ -221,8 +221,8 @@ public class GcsImageStore {
                                 .build(),
                         jpeg);
             } catch (Exception e) {
-                log.warn("[gcs-store] async save failed for prompt='{}': {}",
-                        prompt.substring(0, Math.min(60, prompt.length())), e.getMessage());
+                log.warn("[gcs-store] async save failed for prompt='{}'",
+                        prompt.substring(0, Math.min(60, prompt.length())), e);
             }
         });
     }

@@ -89,9 +89,9 @@ public class ImageController {
                 : imageService.generateJpeg(trimmedPrompt, clampedWidth, clampedHeight);
 
         if (jpeg == null) {
-            String preview = trimmedPrompt.substring(0, Math.min(60, trimmedPrompt.length()));
             if (imageService.isCacheWarmingUp()) {
-                log.info("[image] Returning 503 while cache warmup is in progress for prompt='{}'", preview);
+                String preview = trimmedPrompt.substring(0, Math.min(60, trimmedPrompt.length()));
+                log.warn("[image] Returning 503 while cache warmup is in progress for prompt='{}'", preview);
                 return ResponseEntity.status(503)
                         .contentType(MediaType.APPLICATION_JSON)
                         .body(Map.of(
@@ -99,7 +99,6 @@ public class ImageController {
                                 "message", "Image cache is warming up. Please try again shortly."
                         ));
             }
-            log.info("[image] Returning 404 cache miss for prompt='{}'", preview);
             return ResponseEntity.status(404)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(Map.of(
